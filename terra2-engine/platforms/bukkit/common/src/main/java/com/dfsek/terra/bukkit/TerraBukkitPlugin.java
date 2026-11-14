@@ -800,6 +800,10 @@ public class TerraBukkitPlugin extends JavaPlugin {
         assertGenerationAuthorized(worldName, "PACKS");
     }
 
+    public boolean repairNaturalBiomeFallback() {
+        return generationSettings.getBoolean("biome-recovery.repair-plains-fallback", false);
+    }
+
     public void assertGenerationAuthorized(String worldName, String id) {
         YamlConfiguration settings = generationSettings;
         if(settings == null || !settings.getBoolean("generation.enabled", false)) {

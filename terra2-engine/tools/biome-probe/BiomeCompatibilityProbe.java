@@ -120,9 +120,50 @@ public final class BiomeCompatibilityProbe extends JavaPlugin {
             String value=identity.toString()+"\n"+HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
             if(Files.exists(state))require(Files.readString(state).equals(value),"Exact persisted identity survives restart");
             else Files.writeString(state,value);
+            verifyRecovery(terra, world, control, identity, compared, 200);
+        }catch(Throwable failed){getLogger().log(java.util.logging.Level.SEVERE,"TERRA2_BIOME_COMPAT_FAILED",failed);Bukkit.shutdown();}
+    }
+
+    void verifyRecovery(TerraBukkitPlugin terra, World world, World control, BiomeIdentity identity, int compared, int remaining) {
+        try {
+            var root=terra.getDataFolder().toPath().resolve("biome-recovery");
+            var file=root.resolve(world.getUID().toString()).resolve("0.0/0.0.natural.gz");
+            var controlFile=root.resolve(control.getUID().toString()).resolve("0.0/0.0.natural.gz");
+            if(!Files.isRegularFile(file)||!Files.isRegularFile(controlFile)) {
+                require(remaining>0,"Recovery copies written");
+                Bukkit.getScheduler().runTaskLater(this,()->verifyRecovery(terra,world,control,identity,compared,remaining-1),1);
+                return;
+            }
+            var chunk=world.getChunkAt(0,0);
+            var pdc=chunk.getPersistentDataContainer();
+            var expected=control.getBiome(0,64,0);
+            String block=control.getBlockAt(0,64,0).getBlockData().getAsString();
+            var other=control.getBiome(4,64,0);
+            byte[] old=pdc.get(PersistedBiomeService.KEY,PersistentDataType.BYTE_ARRAY);
+            pdc.remove(PersistedBiomeService.KEY);
+            control.setBiome(0,64,0,org.bukkit.block.Biome.PLAINS);
+            control.setBiome(4,64,0,org.bukkit.block.Biome.DESERT);
+            terra.biomeEditRestorer().enqueue(chunk);
+            terra.biomeEditRestorer().enqueue(control.getChunkAt(0,0));
+            awaitRecovery(world,control,identity,compared,expected,other,block,old,200);
+        }catch(Throwable failed){getLogger().log(java.util.logging.Level.SEVERE,"TERRA2_BIOME_COMPAT_FAILED",failed);Bukkit.shutdown();}
+    }
+    void awaitRecovery(World world, World control, BiomeIdentity identity, int compared, org.bukkit.block.Biome expected,
+                       org.bukkit.block.Biome other, String block, byte[] old, int remaining) {
+        try {
+            var pdc=world.getChunkAt(0,0).getPersistentDataContainer();
+            if(!Arrays.equals(old,pdc.get(PersistedBiomeService.KEY,PersistentDataType.BYTE_ARRAY))||!control.getBiome(0,64,0).equals(expected)) {
+                require(remaining>0,"Natural custom colors and projected metadata restored");
+                Bukkit.getScheduler().runTaskLater(this,()->awaitRecovery(world,control,identity,compared,expected,other,block,old,remaining-1),1);
+                return;
+            }
+            require(control.getBiome(4,64,0).equals(org.bukkit.block.Biome.DESERT),"Unrelated biome left intact");
+            require(control.getBlockAt(0,64,0).getBlockData().getAsString().equals(block),"Blocks unchanged");
+            // Put the isolated fixture back so the next boot can run the same checks.
+            control.setBiome(4,64,0,other);
             world.save();control.save();
-            getLogger().info("TERRA2_BIOME_COMPAT_OK reference="+identity.vanillaReference()+" original="+identity.registeredId()+" comparedBlocks="+compared);
+            getLogger().info("TERRA2_BIOME_COMPAT_OK recovery=true reference="+identity.vanillaReference()+" original="+identity.registeredId()+" comparedBlocks="+compared);
         }catch(Throwable failed){getLogger().log(java.util.logging.Level.SEVERE,"TERRA2_BIOME_COMPAT_FAILED",failed);}
-        finally{Bukkit.shutdown();}
+        finally{if(remaining<=0 || control.getBiome(0,64,0).equals(expected) && java.util.Arrays.equals(old,world.getChunkAt(0,0).getPersistentDataContainer().get(PersistedBiomeService.KEY,PersistentDataType.BYTE_ARRAY)))Bukkit.shutdown();}
     }
 }

@@ -17,6 +17,9 @@ public final class StartupBanner {
         line("  ▒▓▒▓▓▒▓▒▓▓▒▓", NamedTextColor.GOLD, "  "+Bukkit.getName()+" "+Bukkit.getBukkitVersion(), NamedTextColor.WHITE);
         line("  ▓▓▒▓▒▓▓▒▓▒▓▓", NamedTextColor.GOLD, "  Geracao: "+(generationEnabled?"habilitada; autorizacao por mundo":"desativada"), NamedTextColor.WHITE);
         line("  ▒▓▓▒▓▒▓▓▒▓▒▓", NamedTextColor.GOLD, "  Mundos configurados: "+configuredWorlds, NamedTextColor.WHITE);
+        console.sendMessage(Component.text("  Terra 2.0 by MrSerLuiz and Kaelon", NamedTextColor.GREEN));
+        console.sendMessage(Component.text("  Original Authors: dfsek, duplexsystem, Astrash, solonovamax, Sancires, Aureus, RogueShade and OakLoaf", NamedTextColor.GRAY));
+        console.sendMessage(Component.text("  Thank you for the original work.", NamedTextColor.GRAY));
         console.sendMessage(Component.text("  github.com/mrserluiz/Terra2.0", NamedTextColor.DARK_GRAY));
         console.sendMessage(Component.empty());
     }

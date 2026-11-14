@@ -18,29 +18,55 @@ public final class BiomeEditRestorer implements Listener,AutoCloseable {
     private final Set<Key> pending=new LinkedHashSet<>();
     private final Set<Key> warned=new LinkedHashSet<>();
     private BukkitTask task;
-    public BiomeEditRestorer(TerraBukkitPlugin plugin){this.plugin=plugin;}
+    private final BiomeRecovery recovery;
+    private final Map<Key,java.util.concurrent.CompletableFuture<BiomeRecovery.Copies>> reads=new LinkedHashMap<>();
+    public BiomeEditRestorer(TerraBukkitPlugin plugin){this.plugin=plugin;this.recovery=new BiomeRecovery(plugin);}
     @EventHandler(priority=EventPriority.MONITOR)
     public void loaded(ChunkLoadEvent event){enqueue(event.getChunk());}
     public void enqueue(Chunk chunk) {
         if(!Bukkit.isPrimaryThread() || Bukkit.getName().equalsIgnoreCase("Folia"))return;
-        if(!chunk.getPersistentDataContainer().has(BiomeEditOverrides.KEY,PersistentDataType.BYTE_ARRAY))return;
+        if(BiomeRecovery.authorized(plugin,chunk.getWorld())==null)return;
         if(pending.size()>=512)return;
         pending.add(new Key(chunk.getWorld().getUID(),chunk.getX(),chunk.getZ()));
         if(task==null)task=Bukkit.getScheduler().runTaskTimer(plugin,this::tick,1,1);
     }
+    public void mirrorEdit(Chunk chunk, byte[] payload) {
+        try {recovery.saveEdits(chunk,payload);}
+        catch(java.util.concurrent.RejectedExecutionException busy){recovery.warn(busy);}
+    }
     private void tick() {
-        var iterator=pending.iterator();
-        if(iterator.hasNext()) {
-            var key=iterator.next();iterator.remove();var world=Bukkit.getWorld(key.world());
+        var ready=reads.entrySet().iterator();
+        while(ready.hasNext()) {
+            var entry=ready.next();
+            if(!entry.getValue().isDone())continue;
+            var key=entry.getKey();var future=entry.getValue();ready.remove();
+            var world=Bukkit.getWorld(key.world());
             if(world!=null && world.isChunkLoaded(key.x(),key.z())) {
-                try{restore(world.getChunkAt(key.x(),key.z()));}
-                catch(IOException | IllegalArgumentException refused) {
-                    if(warned.add(key))plugin.getLogger().warning("Terra2 saved biome edit not restored in "+world.getName()+" ["+key.x()+","+key.z()+"]: "+refused.getMessage());
-                    if(warned.size()>128)warned.remove(warned.iterator().next());
+                var wrapper=BiomeRecovery.authorized(plugin,world);
+                if(wrapper!=null) {
+                    var chunk=world.getChunkAt(key.x(),key.z());
+                    try {recovery.reconcile(chunk,wrapper,future.join());}
+                    catch(IOException | IllegalArgumentException | java.util.concurrent.RejectedExecutionException | java.util.concurrent.CompletionException refused){recovery.warn(refused);}
+                    if(chunk.getPersistentDataContainer().has(BiomeEditOverrides.KEY,PersistentDataType.BYTE_ARRAY)) {
+                        try{restore(chunk);}
+                        catch(IOException | IllegalArgumentException refused) {
+                            if(warned.add(key))plugin.getLogger().warning("Terra2 saved biome edit not restored in "+world.getName()+" ["+key.x()+","+key.z()+"]: "+refused.getMessage());
+                            if(warned.size()>128)warned.remove(warned.iterator().next());
+                        }
+                    }
                 }
             }
+            break;
         }
-        if(pending.isEmpty()){task.cancel();task=null;}
+        var iterator=pending.iterator();
+        if(iterator.hasNext() && reads.size()<32) {
+            var key=iterator.next();iterator.remove();var world=Bukkit.getWorld(key.world());
+            if(world!=null && world.isChunkLoaded(key.x(),key.z()) && !reads.containsKey(key)) {
+                try{reads.put(key,recovery.read(world.getChunkAt(key.x(),key.z())));}
+                catch(java.util.concurrent.RejectedExecutionException busy){recovery.warn(busy);}
+            }
+        }
+        if(pending.isEmpty() && reads.isEmpty()){task.cancel();task=null;}
     }
     /** Resolves every destination before any write. Protected/foreign/unknown payloads are refused intact. */
     public int restore(Chunk chunk) throws IOException {
@@ -66,5 +92,5 @@ public final class BiomeEditRestorer implements Listener,AutoCloseable {
         if(!writes.isEmpty())plugin.visualRefresh().request(world,chunk.getX(),chunk.getZ());
         return writes.size();
     }
-    @Override public void close(){pending.clear();warned.clear();if(task!=null){task.cancel();task=null;}}
+    @Override public void close(){pending.clear();reads.clear();warned.clear();recovery.close();if(task!=null){task.cancel();task=null;}}
 }

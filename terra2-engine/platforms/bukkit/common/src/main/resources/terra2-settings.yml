@@ -13,6 +13,10 @@ climate:
 #     climate:
 #       season: WINTER
 #       reference-biome: minecraft:snowy_plains
+# Recovery copies are collected in authorized Community Pack worlds.
+# Enable only if minecraft:plains was substituted for a known custom biome:
+biome-recovery:
+  repair-plains-fallback: false
 generation:
   enabled: false
   protected-worlds: [world, world_nether, world_the_end]

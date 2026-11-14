@@ -20,7 +20,7 @@ fawe=fetch('https://cdn.modrinth.com/data/z4HZZnLr/versions/b9Fl6Ct5/FastAsyncWo
 assert hashlib.sha512(fawe).hexdigest()=='239344f1e906aac37ffed4939ea30a5ba1a1a3935dd4930067e25b8f9864b081ce3ad72473f4a93af8235a70824900649c4450983b2b3dda57d2df655ea3cb4b'
 (PLUGINS/'FastAsyncWorldEdit.jar').write_bytes(fawe)
 
-terra=ROOT/'platforms/bukkit/build/libs/Terra2-bukkit-7.4.0-BETA.jar';shutil.copy(terra,PLUGINS/terra.name)
+terra=ROOT/'platforms/bukkit/build/libs/Terra2-bukkit-7.4.1-BETA.jar';shutil.copy(terra,PLUGINS/terra.name)
 td=PLUGINS/'Terra2';(td/'packs').mkdir(parents=True,exist_ok=True);(td/'bedrock').mkdir(exist_ok=True)
 shutil.copy(ROOT/'tools/fixtures/HYDRAXIA.zip',td/'packs/HYDRAXIA.zip')
 (td/'bedrock/preview.enabled').write_text('terra2-position-preview-v1')

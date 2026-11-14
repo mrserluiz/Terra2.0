@@ -84,6 +84,10 @@ public final class SetBiomeCommand {
             }catch(Exception rollback){failure.addSuppressed(rollback);}
             GenerationReport.failure("Setbiome",world.getName(),wrapper.getPack().getID(),failure);throw failure;
         }
+        for(var e:payloads.entrySet()) {
+            var key=e.getKey();
+            plugin.biomeEditRestorer().mirrorEdit(world.getChunkAt(key.x(),key.z()),e.getValue());
+        }
         for(var key:edits.keySet())plugin.visualRefresh().request(world,key.x(),key.z());
         return written;
     }

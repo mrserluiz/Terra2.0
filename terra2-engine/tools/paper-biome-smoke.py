@@ -11,11 +11,11 @@ build=next(b for b in json.loads(fetch('https://fill.papermc.io/v3/projects/pape
 download=build['downloads']['server:default'];data=fetch(download['url'])
 assert hashlib.sha256(data).hexdigest()==download['checksums']['sha256']
 (SERVER/'paper.jar').write_bytes(data)
-terra=ROOT/'platforms/bukkit/build/libs/Terra2-bukkit-7.4.0-BETA.jar'
+terra=ROOT/'platforms/bukkit/build/libs/Terra2-bukkit-7.4.1-BETA.jar'
 shutil.copy(terra,PLUGINS/terra.name)
 td=PLUGINS/'Terra2';(td/'packs').mkdir(parents=True,exist_ok=True)
 shutil.copy(ROOT/'tools/fixtures/HYDRAXIA.zip',td/'packs/HYDRAXIA.zip')
-(td/'terra2-settings.yml').write_text('generation:\n  enabled: true\n  protected-worlds: [world, world_nether, world_the_end]\nworlds:\n  terra2_biome_compat:\n    pack: HYDRAXIA\n    biomes:\n      mode: VANILLA_COMPATIBLE\n  terra2_biome_control:\n    pack: HYDRAXIA\n')
+(td/'terra2-settings.yml').write_text('biome-recovery:\n  repair-plains-fallback: true\ngeneration:\n  enabled: true\n  protected-worlds: [world, world_nether, world_the_end]\nworlds:\n  terra2_biome_compat:\n    pack: HYDRAXIA\n    biomes:\n      mode: VANILLA_COMPATIBLE\n  terra2_biome_control:\n    pack: HYDRAXIA\n')
 classes=SERVER/'probe-classes';classes.mkdir(exist_ok=True)
 cp=os.pathsep.join([str(terra)]+[str(p) for p in (pathlib.Path.home()/'.gradle/caches').rglob('*.jar')])
 args=SERVER/'javac.args';args.write_text('\n'.join('"'+s.replace('\\','\\\\').replace('"','\\"')+'"' for s in ['-cp',cp,'-d',str(classes),str(ROOT/'tools/biome-probe/BiomeCompatibilityProbe.java')]))
