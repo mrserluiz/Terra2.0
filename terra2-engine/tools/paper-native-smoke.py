@@ -156,11 +156,24 @@ def main():
     server = build['downloads']['server:default']
     checksum = server.get('checksums', {}).get('sha256')
     download(server['url'], SERVER / 'paper.jar', 'sha256', checksum)
-    # Pinned official release content: avoid unauthenticated GitHub API rate limits.
-    download('https://github.com/PolyhedralDev/TerraOverworldConfig/releases/download/latest/Overworld.zip',
-        PLUGIN / 'packs/Overworld.zip', 'sha256', 'ef6719a783153e6053fe04a9794832c0ad1fecaa9be6c99412c693166e379692')
-    download('https://github.com/PolyhedralDev/Tartarus/releases/download/latest/Tartarus.zip',
-        PLUGIN / 'packs/filename-does-not-select-id.zip', 'sha256', '8147d02402dba0e69fa3170b2e4e156ea67c45ccdc7f39d18710a0b7f09234b4')
+    # Immutable upstream source commits from the pre-attributes pack format.
+    # Release URLs named "latest" are mutable and may require newer addons.
+    sources = [
+        ('TerraOverworldConfig', '4e407ba6f5be5eb6e3fe491db2626bd256133fb5',
+         '543e8c732288291349aed29bd8615424f082faa86bf6f463cdde891b5f2181d2', 'Overworld.zip'),
+        ('Tartarus', '0f4d435c8eec4287a7176c895ba14667053d1cf5',
+         '53e18cc6a2220b8054c51444659a6af9d34fc56cdc08bca723da602d73d43369', 'filename-does-not-select-id.zip'),
+    ]
+    for repository, revision, digest, filename in sources:
+        data = fetch(f'https://codeload.github.com/PolyhedralDev/{repository}/zip/{revision}')
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise RuntimeError('Source checksum mismatch: ' + repository)
+        import io
+        with zipfile.ZipFile(io.BytesIO(data)) as source, zipfile.ZipFile(PLUGIN / 'packs' / filename, 'w', zipfile.ZIP_DEFLATED) as target:
+            for entry in source.infolist():
+                relative = entry.filename.split('/', 1)[1]
+                if relative and not entry.is_dir():
+                    target.writestr(relative, source.read(entry))
     shutil.copy(ROOT / "tools/fixtures/HYDRAXIA.zip", PLUGIN / "packs/HYDRAXIA.zip")
     fixture(); dnt()
     cp = os.pathsep.join([str(jars[0])] + [str(p) for p in (pathlib.Path.home() / '.gradle/caches').rglob('*.jar')])
