@@ -23,6 +23,12 @@ public final class BiomeEditRestorer implements Listener,AutoCloseable {
     public BiomeEditRestorer(TerraBukkitPlugin plugin){this.plugin=plugin;this.recovery=new BiomeRecovery(plugin);}
     @EventHandler(priority=EventPriority.MONITOR)
     public void loaded(ChunkLoadEvent event){enqueue(event.getChunk());}
+    @EventHandler(priority=EventPriority.MONITOR)
+    public void worldLoaded(org.bukkit.event.world.WorldLoadEvent event) {
+        Bukkit.getScheduler().runTask(plugin,()-> {
+            for(var chunk:event.getWorld().getLoadedChunks())enqueue(chunk);
+        });
+    }
     public void enqueue(Chunk chunk) {
         if(!Bukkit.isPrimaryThread() || Bukkit.getName().equalsIgnoreCase("Folia"))return;
         if(BiomeRecovery.authorized(plugin,chunk.getWorld())==null)return;

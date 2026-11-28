@@ -65,7 +65,10 @@ public final class BiomeCompatibilityProbe extends JavaPlugin {
             var control=new WorldCreator("terra2_biome_control").seed(42).generator("Terra2:HYDRAXIA").createWorld();
             require(world!=null&&control!=null,"Both fixture worlds created");
             require(world.getSeed()==42&&control.getSeed()==42,"Identical fixture seeds");
-            world.getChunkAt(0,0); control.getChunkAt(0,0);
+            world.getChunkAt(0,0).addPluginChunkTicket(this);
+            control.getChunkAt(0,0).addPluginChunkTicket(this);
+            terra.biomeEditRestorer().enqueue(world.getChunkAt(0,0));
+            terra.biomeEditRestorer().enqueue(control.getChunkAt(0,0));
             boolean wrongWorldRefused=false;
             try {world.getGenerator().getDefaultBiomeProvider(Bukkit.getWorld("world"));}
             catch(IllegalArgumentException expected){wrongWorldRefused=true;}
@@ -130,7 +133,7 @@ public final class BiomeCompatibilityProbe extends JavaPlugin {
             var file=root.resolve(world.getUID().toString()).resolve("0.0/0.0.natural.gz");
             var controlFile=root.resolve(control.getUID().toString()).resolve("0.0/0.0.natural.gz");
             if(!Files.isRegularFile(file)||!Files.isRegularFile(controlFile)) {
-                require(remaining>0,"Recovery copies written");
+                require(remaining>0,"Recovery copies written: projected="+Files.exists(file)+" custom="+Files.exists(controlFile));
                 Bukkit.getScheduler().runTaskLater(this,()->verifyRecovery(terra,world,control,identity,compared,remaining-1),1);
                 return;
             }
