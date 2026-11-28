@@ -160,7 +160,7 @@ def main():
     download('https://github.com/PolyhedralDev/TerraOverworldConfig/releases/download/latest/Overworld.zip',
         PLUGIN / 'packs/Overworld.zip', 'sha256', 'ef6719a783153e6053fe04a9794832c0ad1fecaa9be6c99412c693166e379692')
     download('https://github.com/PolyhedralDev/Tartarus/releases/download/latest/Tartarus.zip',
-        PLUGIN / 'packs/filename-does-not-select-id.zip', 'sha256', 'e964ac8a9017aeab4dca7ae843e274421e82f3be7b6aa0351e6a7084eadf3412')
+        PLUGIN / 'packs/filename-does-not-select-id.zip', 'sha256', '8147d02402dba0e69fa3170b2e4e156ea67c45ccdc7f39d18710a0b7f09234b4')
     shutil.copy(ROOT / "tools/fixtures/HYDRAXIA.zip", PLUGIN / "packs/HYDRAXIA.zip")
     fixture(); dnt()
     cp = os.pathsep.join([str(jars[0])] + [str(p) for p in (pathlib.Path.home() / '.gradle/caches').rglob('*.jar')])
