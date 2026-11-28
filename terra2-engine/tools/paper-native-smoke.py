@@ -158,7 +158,7 @@ def main():
     download(server['url'], SERVER / 'paper.jar', 'sha256', checksum)
     # Pinned official release content: avoid unauthenticated GitHub API rate limits.
     download('https://github.com/PolyhedralDev/TerraOverworldConfig/releases/download/latest/Overworld.zip',
-        PLUGIN / 'packs/Overworld.zip', 'sha256', '64e715bc1e591f59d5835650a76fd638c1615772187d91e74eb0255e922afd27')
+        PLUGIN / 'packs/Overworld.zip', 'sha256', 'ef6719a783153e6053fe04a9794832c0ad1fecaa9be6c99412c693166e379692')
     download('https://github.com/PolyhedralDev/Tartarus/releases/download/latest/Tartarus.zip',
         PLUGIN / 'packs/filename-does-not-select-id.zip', 'sha256', 'e964ac8a9017aeab4dca7ae843e274421e82f3be7b6aa0351e6a7084eadf3412')
     shutil.copy(ROOT / "tools/fixtures/HYDRAXIA.zip", PLUGIN / "packs/HYDRAXIA.zip")
