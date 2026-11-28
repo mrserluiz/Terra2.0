@@ -158,6 +158,7 @@ def main():
     download(server['url'], SERVER / 'paper.jar', 'sha256', checksum)
     # Immutable upstream source commits from the pre-attributes pack format.
     # Release URLs named "latest" are mutable and may require newer addons.
+    (PLUGIN / 'packs').mkdir(parents=True, exist_ok=True)
     sources = [
         ('TerraOverworldConfig', '4e407ba6f5be5eb6e3fe491db2626bd256133fb5',
          '543e8c732288291349aed29bd8615424f082faa86bf6f463cdde891b5f2181d2', 'Overworld.zip'),
