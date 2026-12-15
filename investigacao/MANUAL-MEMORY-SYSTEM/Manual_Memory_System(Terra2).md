@@ -6,6 +6,89 @@ UPDATE > 00/00/00 - 00:00 - M003J
 <END UPDATE>
 =============================
 
+UPDATE > 15/12/26 - horário não aferido - M002L
+SESSÃO: K-20261215-terra2-consolidacao
+PROJETO E OBJETIVO:
+Terra2.0, considerado pelo usuário nosso projeto de plugin mais ousado até aqui. Registro solicitado expressamente: “Salve-o com carinho”. Esta consolidação preserva o histórico anterior e atualiza o estado operacional; não é uma nova build nem uma implementação da ponte CraftEngine.
+
+BASE:
+Memória anterior M002K ainda descrevia investigação do motor. A conversa e os documentos de release avançaram até 7.4.1-BETA. Conferido nesta gravação: branch main em b16ef7e67b9d9d420c89fba387f4d2f61944e8f3 (checkpoint documental); código compilado da 7.4.1 em c1518ff340ca25778977293928b0218ecd5e4e19. Os relatos de testes abaixo pertencem ao histórico disponível; não representam um novo teste de produção realizado em dezembro.
+
+AUTORIA E ORIGEM:
+MrSerLuiz define objetivos, regras e testes no servidor; Kaelon/K contribui com desenvolvimento, investigação e documentação. Apresentação solicitada: “Terra 2.0 by MrSerLuiz and Kaelon”; agradecer os autores originais dfsek, duplexsystem, Astrash, solonovamax, Sancires, Aureus, RogueShade e OakLoaf. Terra2 aproveita o motor original Terra: não atribuir sua criação integral ao nosso projeto. CraftEngine, Geyser e AeternumSeasons são projetos de terceiros.
+
+DECISÕES E MOTIVOS:
+- Plugin independente: não exigir instalar o plugin Terra antigo. Preservar os algoritmos e addons úteis, modernizando especialmente o adaptador Paper/NMS.
+- Gerenciar geração individualmente por mundos/dimensões, com Community Packs legados, TerraPacks próprios e adaptação de datapacks vanilla. Instalação deve começar sem geração automática; atuação somente em mundos autorizados. Mundo principal e dimensões vanilla protegidos.
+- Não usar o caminho físico antigo de mundos como pressuposto universal; respeitar a estrutura moderna de dimensões e identidade efetiva de cada mundo.
+- Integrações opcionais devem acompanhar APIs oficiais. Não criar um fork de Geyser ou exigir alterações no plugin de outro autor para funcionar.
+- Identidade do bioma Terra e equivalente Bukkit/vanilla são informações distintas. Conservar identidade própria em paralelo para cores e regras por mundo, sem perder a compatibilidade possível com plugins.
+- Java é referência das cores. Calibração Bedrock conserva ajustes globais e exclusivos por ID exato de bioma para foliage, grass e water; adicionar cor explícita não deve remover esses ajustes.
+- Metadados de chunks precisam de persistência independente; Base64 aumenta tamanho, portanto a solução implementada usa binário comprimido, não Base64.
+- Loot por dimensão e futura personalização de itens precisam de origem verificável para não converter itens trazidos e simplesmente descartados por jogadores. Objetivo registrado; sistema completo de itens únicos não está confirmado.
+
+VALIDADO — BUILD E ESCOPO:
+7.4.1-BETA foi compilada para Paper 26.3 / Java 25, após modernização real do adaptador nativo. A migração 7.4.0 incluiu etapas modernas de geração, resolver de biomas e sua vinculação no ServerLevel, cores nativas e mudanças de registries/NBT/loot. Não reduzir esse trabalho a trocar versões no Gradle.
+CI 46138523778: cinco jobs passaram — motor nativo Paper 26.3; controlador leve 26.3; controlador leve legado 26.2; preview por posição com Geyser oficial; protocolo da ponte climática com fixture experimental. Esse último teste NÃO valida o binário oficial AeternumSeasons. O teste do controlador 26.2 NÃO comprova que o motor nativo 7.4.1 funciona em 26.2.
+Artefato completo: Terra2-bukkit-7.4.1-BETA.jar, 14.018.349 bytes.
+SHA256: 1e3812dded6071b61e7878be7e10d5dd4684981d3d96435b93126617238e6944.
+O artefato Terra2-plugin é um controlador leve separado, não substitui o motor completo. Downloads de Actions podem exigir login e expirar; houve falha no link temporário anterior. Não prometer link permanente de release sem verificá-lo.
+Correções da validação: teste de manifesto deixou de fixar a versão 7.4.0 e passou a conferir a versão atual e coerência entre módulos; packs de smoke test foram fixados em snapshots imutáveis com hashes. Atualizações upstream passaram a exigir config-attributes/minecraft-attributes ausentes no motor, então não afirmar compatibilidade com todo Community Pack “latest”, nem remover requisitos para forçar carga.
+Snapshots de referência: OVERWORLD 4e407ba6f5be5eb6e3fe491db2626bd256133fb5; TARTARUS 0f4d435c8eec4287a7176c895ba14667053d1cf5. Ver terra2-engine/tools/paper-native-smoke.py.
+
+VALIDADO — PERSISTÊNCIA DE BIOMAS:
+O pack define IDs e propriedades; Terra2 registra e seleciona; Paper salva IDs nos chunks. O chunk não incorpora todo o pack: os mesmos IDs precisam ser registrados a cada inicialização.
+Overlay explícito /terra2 setbiome: PDC terra2:biome_edits_v1. Identidade compatível: terra2:biome_identity_v1.
+7.4.1 acrescenta cópias independentes GZIP com CRC em:
+plugins/Terra2/biome-recovery/<world UUID>/<regionX.regionZ>/<chunkX.chunkZ>.natural.gz
+plugins/Terra2/biome-recovery/<world UUID>/<regionX.regionZ>/<chunkX.chunkZ>.edits.gz
+Gravação assíncrona com fila limitada, temporário e substituição atômica; conferir UUID, seed, posição, limites, pack e fingerprint. Atua sobre chunks carregados de mundos autorizados, sem gerar terreno nem alterar blocos. Chunks já carregados na abertura do mundo também entram na fila via WorldLoadEvent.
+Edições explícitas têm prioridade. Cópia independente válida permite recuperar PDC perdido/inválido. Captura natural conserva somente células customizadas conhecidas; não inventa biomas para células desconhecidas e não refaz noise para adivinhar o passado.
+Opção de reparo de fallback natural é opt-in, false por padrão:
+biome-recovery:
+  repair-plains-fallback: false
+Essa seção é de TOPO, irmã de generation/worlds. Quando habilitada, só restaura ID customizado salvo onde agora há minecraft:plains, com fingerprint compatível. Pode conflitar com plains intencional de outro editor; usar cópia de teste. Não recupera ID cujo pack não foi registrado.
+Incluir biome-recovery no backup. Não substitui backup completo do mundo; fila sobrecarregada pode adiar/descartar trabalho e exigir revisitar chunk.
+Smoke tests confirmaram recuperação, restart, preservação dos blocos e de deserto não relacionado, incluindo remoção de PDC e fallback plains. Marcador: TERRA2_BIOME_COMPAT_OK recovery=true reference=minecraft:frozen_river original=terra:hydraxia/hydraxia/drafty_streams comparedBlocks=1368.
+A evidência PERSISTED_EDIT em debug confirma leitura de overlay persistido; isoladamente não prova recuperação pela cópia independente.
+
+DIAGNÓSTICOS IMPORTANTES — NÃO REPETIR CONCLUSÕES ERRADAS:
+- HYDRAXIA duplicado em dois ZIPs com mesmo ID fez ambos serem rejeitados. Multiverse não conseguiu vincular o gerador do mundo gelado; carga posterior sem wrapper Terra e IDs ausentes causou fallback. Corrigir packs/configuração antes de culpar armazenamento ou apagar mundos.
+- AETHER registrou e injetou corretamente naquele diagnóstico; duplicidade HYDRAXIA não explica automaticamente todo UNKNOWN de outro mundo.
+- Preview Bedrock desativado por ID de calibração inexistente pode ser consequência de pack não registrado. Corrigir registro primeiro.
+- Stall report mostrou também thread principal em trabalho de JourneyMap. Um relatório de stall não prova corrupção nem culpa exclusiva do gerador.
+- Na instalação 7.4.1, repair-plains-fallback foi colocado dentro de worlds: erro “Mundo deve ser uma seção YAML”. Corrigir indentação/posição e fazer reinício completo. O plugin desativado permite que outros plugins carreguem mundos sem ele; evitar PlugMan/reload do motor.
+- No teste subsequente do mundo gelado, lavender_fields apareceu como PERSISTED_EDIT com 26 células e Y60..75. Depois o usuário confirmou visualmente que Aether recuperou cores no Java, com folhas douradas e vegetação azul-esverdeada.
+- Esse sucesso visual não substitui teste posterior de descarregar/recarregar chunks e reiniciar em produção. Validação do cliente Bedrock desse checkpoint continua pendente.
+- Uma copa parcialmente colorida gerada naturalmente levantou hipótese de biomas verticais, mas isso NÃO foi confirmado. Carvalho recebe tint do bioma; bétula e pinheiro têm cores fixas no Java. Mistura de tipos de folhas pode explicar parte do efeito. Tipo de tronco não determina tipo de folha.
+- /setbiome respeita limites Y do cuboide selecionado, em células 4x4x4; não assumir coluna inteira. Antes de mudar o provider, medir IDs no topo/base da árvore.
+- Usuário decidiu substituir folhas fixas por novas folhas amarelas da 26.3 e aproveitar variantes fixas em árvores futuras. Não inventar ID de bloco sem consultar registro.
+
+PENDENTE — LIMITES E PRÓXIMOS MÓDULOS:
+- Repetir testes de persistência no servidor real após sair/voltar, descarregar chunk e reiniciar, separando Java e Bedrock; verificar árvores altas e cobertura vertical.
+- Manter envio automático de variantes ao cliente Bedrock/reconexão, sem depender de /terra2 bedrock native manual. Há infraestrutura e teste Geyser oficial; não declarar todos os cenários de cliente resolvidos.
+- Conversão integral de Dungeons and Taverns não deve ser declarada concluída apenas por fixture de jigsaw/processadores/loot. Funções, avanços e comportamento completo exigem prova no pack real.
+- Aether: buscar equivalência de densidade original old_blended_noise, biomas distintos e excluir estruturas/cavernas vanilla indevidas; evolução do pack é separada da versão do plugin. Não tratar os antigos parâmetros aproximados como port fiel já concluído.
+- Compatibilidade com packs recentes que exigem novos addons permanece trabalho específico.
+
+PRÓXIMO PASSO — CRAFTENGINE (AINDA NÃO IMPLEMENTADO):
+Usuário deseja usar blocos CraftEngine nas paletas, flora e estruturas da geração Terra2. Foi inspecionado o JAR oficial craft-engine-paper-plugin-26.11.jar:
+net.momirealms.craftengine.bukkit.api.CraftEngineBlocks oferece loadedBlocks(), byId(Key), getBukkitBlockData(ImmutableBlockState) e place(...).
+O JAR 26.11 usa net.momirealms.craftengine.libraries.nbt.CompoundTag; não assumir o NBT do upstream mais novo. loadedBlocks pode estar vazio no onEnable; respeitar prontidão/CraftEngineReloadEvent e validar IDs antes da geração.
+Hoje BukkitWorldHandle.createBlockState passa por LegacyBlockSpec e Bukkit.createBlockData: ainda não resolve IDs lógicos CraftEngine. Não existe ponte CE entregue na 7.4.1 e não foi produzida 7.4.2 neste checkpoint.
+Plano: ponte opcional embutida no Terra2, usando API oficial do CraftEngine instalado separadamente; resolução e validação explícita de IDs, sem fallback silencioso para ar/bloco vanilla. Só retornar BlockData não garante lifecycle, block entities, quebra/drops ou segurança de thread: testar essas partes.
+Última orientação ao usuário: procurar YAML em plugins/CraftEngine/resources/<pack>/configuration/, seção blocks com ID namespaced, incluindo templates referenciados. config.yml global não é a definição do bloco.
+Aguardar um YAML real de bloco funcional e seus templates, definir uso (terreno/minério/flora/estrutura), implementar integração e testar geração, salvamento, restart, quebra/loot e apresentação Java/Bedrock. O pedido atual é salvar memória, não iniciar esse desenvolvimento sem o material.
+
+VÍNCULOS:
+- Sistema: https://github.com/mrserluiz/MANUAL-MEMORY-SYSTEM
+- Projeto: https://github.com/mrserluiz/Terra2.0
+- Release documentada: https://github.com/mrserluiz/Terra2.0/blob/main/docs/releases/7.4.1-BETA.md
+- CI: https://github.com/mrserluiz/Terra2.0/actions/runs/46138523778
+- Artefato: https://github.com/mrserluiz/Terra2.0/actions/runs/46138523778/artifacts/15261296082
+- Fonte compilada: https://github.com/mrserluiz/Terra2.0/commit/c1518ff340ca25778977293928b0218ecd5e4e19
+<END UPDATE>
+
 UPDATE > 26/09/26 - 15:36 - M002K
 
 # TERRA 2.0 — M002I CONCLUÍDO / M002J INICIADO
