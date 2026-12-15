@@ -6,6 +6,19 @@ UPDATE > 00/00/00 - 00:00 - M003J
 <END UPDATE>
 =============================
 
+
+UPDATE > 15/12/26 - 00:57 (BRT) - M004A
+SESSÃO: K-20261215-035700Z-terra2-manual-multilingue
+PROJETO E OBJETIVO: Terra2.0 — registrar a documentação pública sobre instalação, Community Packs, conversão de datapacks, Multiverse, comandos e roadmap de loot por dimensão, incluindo idiomas.
+BASE: docs/user-manual, commit 7ec59c8defa80da376b0d2e1fda84131f39d3825. Complementa M002L, que já descreve a build 7.4.1-BETA; não rebaixar o estado técnico para 7.3.0.
+AUTORIA E ORIGEM: usuário solicitou organização do manual e 13 idiomas; a integração GitHub realizou os commits documentais. Isso não equivale a implementação ou teste de código.
+DECISÕES: manual em docs/manual/ com capítulos de instalação, Community Packs legados, mundos via Multiverse-Core, conversor vanilla/TerraPacks, comandos, diagnóstico e planejamento de itens/loot. Separar exemplos YAML conceituais de recursos implementados. Preservar pt_BR e 12 edições en_US, es_ES, id_ID, it_IT, fr_FR, de_DE, ru_RU, pl_PL, vi_VN, tr_TR, zh_CN e ja_JP.
+VALIDADO: 84 arquivos de traduções iniciais foram adicionados à branch, e depois 26 arquivos criados/alterados para índices e referência 7.3.0-BETA em 13 idiomas. Commit 7ec59c8. Main não foi alterada por esses commits nesta conversa. Não houve teste em servidor dessa documentação.
+PENDENTE: traduções resumidas e capítulo 09 em inglês técnico nas outras edições; revisão de todos os capítulos para a versão atual incompleta. A memória M002L já identifica 7.4.1-BETA como build posterior. Não declarar World Loot Router, Item Provenance, baús gerados ou Natural Block Tracker como recursos concluídos.
+PRÓXIMO PASSO: conferir se a branch foi incorporada à main; revisar comandos, pastas, YAML e compatibilidade contra a 7.4.1-BETA e versões posteriores; traduzir integralmente os capítulos antes de anunciar o manual como atualizado.
+VÍNCULOS: M002L; https://github.com/mrserluiz/Terra2.0/tree/docs/user-manual/docs/manual ; https://github.com/mrserluiz/Terra2.0/commit/7ec59c8defa80da376b0d2e1fda84131f39d3825
+<END UPDATE>
+
 UPDATE > 15/12/26 - horário não aferido - M002L
 SESSÃO: K-20261215-terra2-consolidacao
 PROJETO E OBJETIVO:
