@@ -7,6 +7,16 @@ UPDATE > 00/00/00 - 00:00 - M003J
 =============================
 
 
+UPDATE > 16/12/26 - M004C
+SESSÃO: K-20261216-terra2-modrinth
+OBJETIVO: preservar a apresentação em português para o Modrinth. Rascunho preparado por K a partir das diretrizes do autor do projeto. Publicação não confirmada.
+TÍTULO: Terra2 — Novos mundos, novas possibilidades.
+POSICIONAMENTO: sucessor não oficial do TERRA para Paper. Creditar a equipe e os colaboradores originais, sem sugerir afiliação ou endosso.
+DESTAQUES: reaproveitamento de packs compatíveis do TERRA original, geração procedural de terrenos, biomas e estruturas e configuração independente por mundo. Evitar prometer compatibilidade universal.
+PLANOS DESCRITOS NO RASCUNHO: ampliar gradualmente a integração de datapacks vanilla e permitir regras de drops por mundo. Personalizar itens com NBT/componentes, nome, lore e aparência via resource pack para criar recompensas exclusivas por dimensão. Preservar a origem para impedir conversão por simples descarte e coleta em outro mundo.
+VALIDAÇÃO E PRÓXIMO PASSO: registro editorial, sem teste de build nesta conversa. Antes de publicar, conferir a versão distribuída e distinguir recursos disponíveis, experimentais e planejados nas notas da versão.
+<END UPDATE>
+
 UPDATE > 15/12/26 - M004B
 SESSÃO: K-20261215-packs-twilight-aether
 OBJETIVO: Adaptar Aether e Twilight Forest para packs Terra2 com blocos vanilla, sem mods obrigatórios no cliente. Usuário autorizou salvar as discussões e usar a memória Terra2 como referência técnica de compatibilidade.
