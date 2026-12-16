@@ -1,0 +1,39 @@
+name: Publish approved Terra2 engine
+on:
+  push:
+    branches: [main]
+    paths: ['.github/terra2-release.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency: terra2-publication
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Verify approved build and publish stable download URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Approve by changing the single line on main: version Paper run_id artifact_id
+          read -r version paper run asset < .github/terra2-release.txt
+          [[ $version =~ ^[0-9]+[.][0-9]+[.][0-9]+(-[A-Za-z0-9.-]+)?$ ]]
+          [[ $paper =~ ^[0-9]+[.][0-9]+([.][0-9]+)?$ && $run =~ ^[0-9]+$ && $asset =~ ^[0-9]+$ ]]
+          api="repos/$GH_REPO/actions/runs/$run"
+          sha=$(gh api "$api" | jq -er --arg repo "$GH_REPO" 'select(.conclusion=="success" and .head_repository.full_name==$repo and .path==".github/workflows/build-terra2.yml" and (.event=="push" or .event=="workflow_dispatch")) | .head_sha')
+          digest=$(gh api "$api/artifacts" | jq -er --arg name "Terra2-engine-Paper-$paper" --arg id "$asset" '.artifacts[] | select(.name==$name and (.id|tostring)==$id and .expired==false) | .digest')
+          gh api "repos/$GH_REPO/actions/artifacts/$asset/zip" > build.zip
+          echo "${digest#sha256:}  build.zip" | sha256sum -c -
+          unzip -p build.zip "Terra2-bukkit-$version.jar" > Terra2.jar
+          unzip -tq Terra2.jar
+          sha256sum Terra2.jar > Terra2.jar.sha256
+          gh release create "v$version" Terra2.jar Terra2.jar.sha256 --target "$sha" --latest --title "Terra2 $version • Paper $paper" --notes "Terra2 $version for Paper $paper. Download Terra2.jar (not the source archive). Back up your worlds before testing. Independent continuation of Terra; not an official Terra release. Build: https://github.com/$GH_REPO/actions/runs/$run"
