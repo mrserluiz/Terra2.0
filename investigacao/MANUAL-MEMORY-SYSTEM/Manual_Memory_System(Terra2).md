@@ -7,6 +7,106 @@ UPDATE > 00/00/00 - 00:00 - M003J
 =============================
 
 
+UPDATE > 18/12/26 - horário não aferido - M004D
+
+SESSÃO: K-20261218-aether-pesquisa-v0101
+PROJETO E OBJETIVO: preservar a pesquisa e o desenvolvimento do pack AETHER para Terra2, dos testes de terreno/dungeons à correção experimental 0.10.1. Registro autorizado pelo usuário: “Salve nossa pesquisa”. Complementa M002L e M004B; não substitui o planejamento de Aether II/Deep Aether nem os registros anteriores.
+
+BASE, AUTORIA E ESCOPO:
+- Fontes: histórico visível desta conversa, logs enviados e resultados locais produzidos durante o desenvolvimento. Nesta gravação não foram repetidos os testes nem inspecionado novamente o servidor.
+- Memória canônica relida em main, blob anterior 62dd693553965008c1e11d4ea2bd442ac0ac25ed. M004C era o último UPDATE; a evolução 0.10.0/0.10.1 ainda não constava.
+- MrSerLuiz definiu direção artística, requisitos, módulos WorldEdit e realizou os testes visuais no servidor. O assistente realizou adaptação, investigação e testes locais. The Aether, Aether II e Terra original são referências/projetos de terceiros; não atribuir a criação desses mods à equipe.
+- Pack e plugin têm versões independentes: AETHER 0.10.1 não significa Terra2 0.10.1. JAR de referência dos testes: Terra2-bukkit-7.4.1-BETA, Paper 26.3. Nenhum plugin modificado foi entregue nesta correção.
+
+DECISÕES — TERRENO, GEOLOGIA E CAVERNAS:
+- Preservar as ilhas vastas, orgânicas e arredondadas aprovadas pelo usuário. As bordas podem ter vazios e recortes; o interior precisa de mais massa rochosa para mineração e cavernas internas.
+- “Ilha geodo” significa camadas internas que acompanham a forma existente, sem transformar cada ilha em uma esfera ou empilhar esferas. Camadas em XYZ, não apenas faixas horizontais de Y.
+- Casca de andesito, região interna de deepslate e núcleo com melhores minérios. Ilhas pequenas ou finas não recebem núcleo. Supergeodos raros: região dura, proteção de obsidiana e riqueza mineral maior.
+- Ň representa o ponto interno que orienta camadas e cavernas. Passagens principais tendem para dentro, com desvios, ramificações, becos e cavernas rasas; entradas seletivas podem romper superfície/laterais. Não abrir automaticamente a proteção de obsidiana.
+- Evitar grama/terra em superfícies internas profundas. Manter a exploração de superfície e o contorno externo como prioridades.
+- Implementação 0.10: massa preenchida no envelope original, profundidade aproximada por amostras em 14 direções e células 4³; Ň escolhido por maior densidade amostrada numa região de 192 blocos. NÃO é distância exata à superfície nem centróide único por ilha conectada; ilhas grandes podem ter vários Ň regionais.
+- Minérios vanilla são provisórios. Integração de blocos/minérios CraftEngine não foi implementada nesta conversa.
+
+DECISÕES — NUVENS:
+- A direção final aprovada é parecida com nuvens vanilla com volume: placas baixas, irregulares, arredondadas e variadas; não repetir oval, S ou bumerangue como molde dominante.
+- Preservar pequenas e acrescentar médias/grandes. Priorizar void entre ilhas como pontos intermediários de exploração, sem formar pontes contínuas. Evitar projeção das ilhas em toda a coluna, inclusive nuvens sob o terreno.
+- Abandonar núcleos especiais sólidos de materiais diferentes de neve. A implementação de teste usa superfície de neve fofa, até duas camadas de neve sólida logo abaixo e neve fofa na parte inferior.
+- Adicionada nuvem Creeper ultrarrara, com olhos/boca vazados por toda a espessura. Seleção natural 1/1024 por candidata, antes do filtro de void; a build de teste também adiciona candidatas numa grade de 768 blocos. Não anunciar essa frequência de teste como raridade definitiva.
+- Modelos de teste: 6 pequenos, 12 médios e 12 grandes, com quatro rotações, mais Creeper. Aparência, distribuição e frequência finais ainda precisam de inspeção no jogo.
+
+DECISÕES — BIOMAS E FLORA:
+- Bioma base: folhas verde-claras, próximas às referências Skyroot; usuário escolheu oak_log comum como tronco mais próximo. Preservar árvores atuais e variantes menores fornecidas em Aether_flora.
+- Árvores douradas/prateadas concentradas em SKYROOT_GROVE, cuja grama deve ser dourada. Não aplicar a paleta dourada a toda a dimensão.
+- Carvalho recebe tint de bioma; bétula e pinheiro têm cores fixas no Java. Não presumir tint em toda folha nova; verificar o ID e comportamento reais.
+- Árvore azul é variante rara intencional. Subbioma SKYROOT_BLUE_TREE restrito à copa, em células alinhadas 4x4x4, mantendo o chão no bioma base.
+- Copa implementada cabe numa região 12³ alinhada, com margem interna e afastamento de aproximadamente 2–3 blocos das outras copas; evitar aparência de clareira artificial. Transição visual e blending precisam de teste.
+- Biomas subterrâneos não devem recolorir a superfície. Implementada sobreposição EXTRUSION 3D, com prioridade de cavernas/núcleos/árvore azul/marcador Creeper.
+- IDs da build 0.10: SKYROOT_FOREST, SKYROOT_GROVE, SKYROOT_MEADOW, SKYROOT_WOODLAND, BRONZE_ISLAND, BRONZE_DUNGEON, AETHER_CAVE, AETHER_GEODE_CORE, AETHER_SUPER_GEODE, SKYROOT_BLUE_TREE e AERCLOUD_CREEPER_TEST.
+- /terra2 locate biome na versão investigada busca na altura atual do jogador; não faz varredura vertical completa. Biomas de caverna/copa exigem buscar em Y adequado. Raio informado não garante cobertura total devido ao orçamento/tempo da busca.
+
+DECISÕES — TEMPLO BRONZE:
+- Dungeon rara, com três andares, disposição variável e uma única sala reservada ao futuro boss. “Sala de boss” não implica boss funcional implementado.
+- Remover mini-templos antigos. Manter módulos de lobby, passagens, salas de baú, jump room e boss room. bronze_superfice_entrece.schem é a parte exposta; Bronze_Stair_Entrece.schem é uma fatia de escada de um bloco, repetida descendo um bloco por módulo.
+- Marcadores de orientação: target indica conexão; bell indica entrada principal. Remover/substituir marcadores na montagem; ar intencional deve limpar o espaço das salas para evitar fusão com pedra.
+- Alternância aproximadamente meio a meio entre prismarine simples e mossy_cobblestone, preservando outros estados relevantes.
+- Entrada deve ser encontrável, com aproximação natural, degraus assimétricos e transição suave, evitando corte reto. Vegetação pode tomar parte do entorno, mantendo caminho transitável e porta livre.
+- BRONZE_DUNGEON é o marcador de localização à frente da entrada escolhida; BRONZE_ISLAND cobre a região maior do templo. Centro do marcador fica 24 blocos à frente da porta, com raio 24.
+- Novo templo de prata/Valquírias é referência futura de santuário monumental claro com terraços e ascensão. Não foi implementado aqui.
+- Cofres/chaves para abrir portas e salas ocultas, baús de tesouro e proteção contra quebra são ideias futuras de integração, não mecânicas já concluídas.
+
+ERROS CONFIRMADOS — NÃO REPETIR:
+1. TerraScript: comparações precisam de agrupamento compatível com o parser. O erro “Expected BOOLEAN but found STRING” em if(px*px+pz*pz<1) foi corrigido para if((px*px+pz*pz)<1).
+2. A função pública de leitura é getBlock(x,y,z), retorna STRING; “checkBlock” era nome interno e causava token inválido. O harness anterior também havia registrado incorretamente checkBlock e foi corrigido.
+3. Não incluir cópias documentais .tesf em locais varridos como estruturas executáveis; usar extensão de texto para documentação.
+4. Excluir e recriar o mesmo nome de mundo na mesma sessão provocou erro de seed em GenerationManager.resolve. Houve confirmação em log de seed antiga versus nova. Fazer reinício completo entre exclusão e recriação; uma tentativa falhada pode deixar pasta sem registro no Multiverse.
+5. Esse incidente de seed não é a causa confirmada do problema posterior da 0.10.0.
+
+INCIDENTE 0.10.0 — EVIDÊNCIA DOS LOGS:
+- Arquivos examinados: 2026-12-05-2.log.gz e 2026-12-05-3.log.gz.
+- O pack AETHER 0.10.0 chegou a registrar “Loaded config pack”, levando aproximadamente 155–167 segundos; depois Terra2 7.4.1 falhou ao habilitar com java.lang.OutOfMemoryError: Compressed class space.
+- Stack passou por geração/definição de classes e ExpressionBuilder/Parser Paralithic durante montagem de samplers. Terra2 foi desativado.
+- Em seguida: “Could not set generator for world ... Plugin 'Terra2 v7.4.1-BETA' is not enabled”.
+- Também ocorreram “Unknown registry key ... terra:aether/aether/skyroot_woodland -> using default”. Isso explica a perda de biomas/cores e o carregamento sem gerador Terra ativo.
+- Multiverse continuava exibindo Generator: Terra2:AETHER. Esse campo guarda a configuração desejada, NÃO comprova vinculação efetiva.
+- Não concluir genericamente “falta RAM de heap”: o erro identificado é especificamente espaço de classes comprimidas.
+- Usuário voltou à 0.9.0 devido à demora para ligar. Não houve confirmação posterior neste chat de recuperação completa das cores ou do terreno após o rollback.
+
+CORREÇÃO EXPERIMENTAL 0.10.1:
+- Descoberta local: referências YAML repetidas expandiam a configuração principal da 0.10.0 para cerca de 387156 instâncias de expressões. Testar só os 341 textos distintos não reproduzia esse custo.
+- Otimização: incorporar intermediários mantendo parênteses/transformações de coordenadas, converter constantes, deduplicar dependências locais equivalentes e remover exports v10 não usados pelos scripts. Manter limites de tamanho das expressões; referências compartilhadas serializadas em shared/optimized.yml.
+- Atenção a @Meta: mapas de samplers de expressão aceitam referências; os campos sampler de CACHE e MINECRAFT_INTERPOLATED investigados exigem mapa inline. Não substituir indiscriminadamente todo mapa por referência.
+- Configuração principal otimizada: 3889 instâncias após expansão, redução aproximada de 99%. Nos pontos de carregamento analisados: 4026 expressões.
+- Fórmulas e 178 scripts de estruturas/árvores/nuvens foram preservados; não remover novidades para simplesmente retornar ao pack antigo.
+
+VALIDAÇÃO LOCAL REGISTRADA DA 0.10.1:
+- Parser TerraScript extraído do Terra2 de referência: 178 aprovados, zero falhas.
+- Paralithic: 4026 expressões compiladas e retidas simultaneamente com -Xmx512m e -XX:CompressedClassSpaceSize=64m; teste terminou em aproximadamente 14,4 segundos, usando cerca de 2,6 MB de classes comprimidas e 47,9 MB de Metaspace. Esse tempo NÃO é medição de boot do servidor.
+- 243 comparações numéricas entre fórmulas antigas/compactadas em coordenadas positivas/negativas, com ruído substituto determinístico. Não equivale a avaliar o ruído nativo completo.
+- Reconstrução das referências do ZIP igual às fórmulas validadas; 432 referências conferidas, 11 biomas, heranças e IDs de sampler usados nos scripts; integridade ZIP aprovada.
+- O harness local usa Java 21 e classes dos parsers adaptadas para teste; não é teste do JAR distribuído em Paper/Java 25.
+- NÃO HOUVE inicialização completa Paper, carga integral Tectonic/registries, medição de desempenho da geração nem validação visual/persistência Java e Bedrock da 0.10.1. Não declarar a falha resolvida no servidor sem novo log/teste.
+
+ARTEFATO ENTREGUE:
+AETHER-0.10.1-EXPRESSION-LOADING-FIX-TEST.zip
+Tamanho: 4097244 bytes.
+SHA256: 49cd3c9f370e8b3709b0239a5e0dc266a72ad393f7c8c031d6a31730a1c0d51e
+Entregue no chat e salvo nos arquivos do usuário. Não foi publicado como release nem commitado o pack neste repositório. Esta gravação salva documentação da pesquisa, não o binário.
+A área temporária sofreu manutenção posterior; não depender de caminhos scratch antigos. Recuperar o ZIP salvo pelo nome/hash antes de editar, se necessário.
+
+PRÓXIMO PASSO E CHECKLIST:
+- Servidor parado: substituir pack anterior, mantendo só um ZIP com ID AETHER ativo.
+- Confirmar inicialização concluída e Terra2 ainda habilitado; “Loaded config pack” isolado não basta.
+- Testar num mundo separado, por exemplo /mv create aether_v0101_teste normal --generator Terra2:AETHER.
+- Verificar tempo/memória, gerador efetivo, cores perto/longe, salvar/reabrir/reiniciar e comparar Java/Bedrock.
+- Inspecionar volume interno, núcleos em ilhas médias/grandes, ausência em pequenas/finas, cavernas e obsidiana protegida.
+- Inspecionar variedade de nuvens, distância das ilhas, Creeper e frequência artificial de teste.
+- Inspecionar flora verde/dourada/azul, isolamento das copas, entrada natural do templo, três níveis e localização à frente.
+- Não prometer reparar automaticamente chunks vanilla ou biomas já substituídos. Preservar backup antes de novas operações; teste novo evita misturar gerações.
+- Manter checklist e lista de biomas acessíveis na conversa, conforme preferência do usuário.
+- Aguardar relato/log da 0.10.1; não há resultado de teste dessa versão no servidor nesta conversa.
+
+<END UPDATE>
+
 UPDATE > 16/12/26 - M004C
 SESSÃO: K-20261216-terra2-modrinth
 OBJETIVO: preservar a apresentação em português para o Modrinth. Rascunho preparado por K a partir das diretrizes do autor do projeto. Publicação não confirmada.
