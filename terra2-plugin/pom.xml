@@ -13,8 +13,8 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- 26.3 is the current target. The separate controller also retains a legacy API compilation check. -->
-        <paper.version>26.3.build.231-stable</paper.version>
+        <!-- 26.4.1 is the current target. The separate controller also retains a legacy API compilation check. -->
+        <paper.version>26.4.1.build.94-beta</paper.version>
         <junit.version>5.11.4</junit.version>
     </properties>
 

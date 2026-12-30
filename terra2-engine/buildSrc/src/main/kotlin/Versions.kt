@@ -61,9 +61,9 @@ object Versions {
 //    }
     
     object Bukkit {
-        // Native adapter compiled and runtime-tested against the pinned Paper 26.3 build.
-        const val minecraft = "26.3"
-        const val nms = "$minecraft.build.231-stable"
+        // Native adapter compiled and runtime-tested against the pinned Paper 26.4.1 build.
+        const val minecraft = "26.4.1"
+        const val nms = "$minecraft.build.94-beta"
         const val paperBuild = nms
         const val paper = paperBuild
         const val paperLib = "1.0.8"

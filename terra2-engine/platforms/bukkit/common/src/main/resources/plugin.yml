@@ -4,7 +4,7 @@ version: "@VERSION@"
 load: "STARTUP"
 authors: [ "MrSerLuiz", "Kaelon", "dfsek", "duplexsystem", "Astrash", "solonovamax", "Sancires", "Aureus", "RogueShade", "OakLoaf" ]
 website: "@WIKI@"
-api-version: "26.3"
+api-version: "26.4.1"
 description: "@DESCRIPTION@"
 folia-supported: true
 softdepend: [Geyser-Spigot, WorldEdit, FastAsyncWorldEdit]
