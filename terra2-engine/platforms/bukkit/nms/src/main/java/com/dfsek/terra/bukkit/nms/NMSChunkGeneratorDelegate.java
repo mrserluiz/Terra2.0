@@ -5,10 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -81,27 +80,28 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
         else { if(nativeExecutor != null) nativeExecutor.verify(world.getLevel()); super.applyBiomeDecoration(world, chunk, structureAccessor); }
     }
 
-    @Override public void createStructures(net.minecraft.core.RegistryAccess registries,
+    @Override public CompletableFuture<ChunkAccess> createStructures(net.minecraft.core.HolderGetter.Provider registries,
         net.minecraft.world.level.chunk.ChunkGeneratorStructureState original, StructureManager manager,
         ChunkAccess chunk, net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates,
         net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
-        if(!pack.getContext().get(PreLoadCompatibilityOptions.class).vanillaStructures()) return;
-        if(nativeExecutor == null) { super.createStructures(registries, original, manager, chunk, templates, dimension); recordStarts(registries, manager, chunk); return; }
+        if(!pack.getContext().get(PreLoadCompatibilityOptions.class).vanillaStructures()) return CompletableFuture.completedFuture(chunk);
+        if(nativeExecutor == null) return super.createStructures(registries, original, manager, chunk, templates, dimension)
+            .thenApply(generated -> { recordStarts(manager, generated); return generated; });
         var level = manager.level.getMinecraftWorld(); nativeExecutor.verify(level);
         var state = nativeState;
         if(state == null) synchronized(this) {
             state = nativeState;
             if(state == null) nativeState = state = nativeExecutor.placementState(level, this, original.randomState());
         }
-        super.createStructures(registries, state, manager, chunk, templates, dimension);
-        recordStarts(registries, manager, chunk);
+        return super.createStructures(registries, state, manager, chunk, templates, dimension)
+            .thenApply(generated -> { recordStarts(manager, generated); return generated; });
     }
 
-    private void recordStarts(net.minecraft.core.RegistryAccess registries, StructureManager manager, ChunkAccess chunk) {
+    private void recordStarts(StructureManager manager, ChunkAccess chunk) {
         var world = manager.level.getMinecraftWorld().getWorld();
-        var registry = registries.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var registry = manager.level.getMinecraftWorld().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         chunk.getAllStarts().forEach((structure, start) -> {
-            if(!start.isValid()) return;
+            if(start.getPieces().isEmpty()) return;
             var resource = registry.getKey(structure); if(resource == null) return;
             String id = resource.toString();
             if(resource.getNamespace().equals("terra2")) {
@@ -127,9 +127,9 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
     @Override
     public CompletableFuture<ChunkAccess> buildTerrain(@NotNull ChunkAccess chunk, @NotNull Blender blender,
             @NotNull RandomState noiseConfig, @NotNull StructureManager structureAccessor,
-            @NotNull BiomeManager biomeManager, @NotNull WorldGenRegion region,
+            @NotNull WorldGenRegion region,
             java.util.Set<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomes) {
-        return vanilla.buildTerrain(chunk,blender,noiseConfig,structureAccessor,biomeManager,region,biomes)
+        return vanilla.buildTerrain(chunk,blender,noiseConfig,structureAccessor,region,biomes)
             .thenApply(c -> {
                 LevelAccessor level = Reflection.STRUCTURE_MANAGER.getLevel(structureAccessor);
                 BiomeProvider biomeProvider = pack.getBiomeProvider();
@@ -181,31 +181,22 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
     }
 
     @Override
-    public int getBaseHeight(int x, int z, @NotNull Types heightmap, @NotNull LevelHeightAccessor world, @NotNull RandomState noiseConfig) {
-        WorldProperties properties = new NMSWorldProperties(seed, world);
-        int y = properties.getMaxHeight();
-        BiomeProvider biomeProvider = pack.getBiomeProvider();
-        while(y > properties.getMinHeight() && !heightmap.isOpaque().test(
-            ((CraftBlockData) delegate.getBlock(properties, x, y - 1, z, biomeProvider).getHandle()).getState())) {
-            y--;
-        }
-        return y;
-    }
-
-    @Override
     public @NotNull NoiseColumn getBaseColumn(int x, int z, @NotNull LevelHeightAccessor world, @NotNull RandomState noiseConfig) {
-        BlockState[] array = new BlockState[world.getHeight()];
+        NoiseColumn column = new NoiseColumn(world.getMinY(), world.getHeight());
         WorldProperties properties = new NMSWorldProperties(seed, world);
         BiomeProvider biomeProvider = pack.getBiomeProvider();
         for(int y = properties.getMaxHeight() - 1; y >= properties.getMinHeight(); y--) {
-            array[y - properties.getMinHeight()] = ((CraftBlockData) delegate.getBlock(properties, x, y, z, biomeProvider)
+            BlockState state = ((CraftBlockData) delegate.getBlock(properties, x, y, z, biomeProvider)
                 .getHandle()).getState();
+            int index = y - properties.getMinHeight();
+            if(!state.getFluidState().isEmpty()) column.setFluid(index, state);
+            else if(!state.isAir()) column.setSolid(index);
         }
-        return new NoiseColumn(properties.getMinHeight(), array);
+        return column;
     }
 
     @Override
-    public void addDebugScreenInfo(@NotNull List<String> text, @NotNull RandomState noiseConfig, @NotNull BlockPos pos, @NotNull SamplerContext samplerContext) {
+    public void addDebugScreenInfo(@NotNull java.util.function.BiConsumer<String, String> text, @NotNull RandomState noiseConfig, @NotNull BlockPos pos, @NotNull SamplerContext samplerContext) {
 
     }
 }

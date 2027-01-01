@@ -36,9 +36,7 @@ public final class NativeEntityLootBridge {
                 @Override public void validate(ValidationContext context) {
                     original.ifPresent(holder -> holder.value().validate(context));
                 }
-                @Override public Set<net.minecraft.util.context.ContextKey<?>> getReferencedContextParams() {
-                    return original.map(holder -> holder.value().getReferencedContextParams()).orElse(Set.of());
-                }
+
             };
             FUNCTION.set(table, Optional.of(Holder.direct(scoped))); WRAPPED.add(table);
         } catch(ReflectiveOperationException error) { throw new IllegalStateException("Cannot install fresh entity loot hook for " + key, error); }

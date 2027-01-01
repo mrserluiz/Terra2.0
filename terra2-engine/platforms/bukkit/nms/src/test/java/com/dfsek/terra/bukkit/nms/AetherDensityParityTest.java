@@ -35,7 +35,7 @@ class AetherDensityParityTest {
         var expectedRouter=new NoiseRouter(zero,zero,zero,zero,zero,zero,zero,expectedGraph);
         var actual = new NativeOldBlendedNoise(registries,0.25,0.25,80,160,8);
         for(long seed : new long[]{0,42,-917234567890L}) {
-            var expected = RandomState.create(registries.lookupOrThrow(Registries.NOISE),seed,false,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),-64,expectedRouter).getSampler(expectedGraph);
+            var expected = new RandomState(registries.lookupOrThrow(Registries.NOISE),seed,false,expectedRouter,new VerticalAnchor.Context(-64,384,63)).getSampler(expectedGraph);
             for(int x : new int[]{-1024,-8,0,8,760}) for(int z : new int[]{-776,-8,0,8,1024})
                 for(int y=0;y<=132;y+=4) {
                     double lower=Math.clamp((y-8)/32.0,0,1), upper=Math.clamp((128-y)/72.0,0,1);

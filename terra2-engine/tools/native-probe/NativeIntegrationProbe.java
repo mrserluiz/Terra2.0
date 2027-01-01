@@ -11,7 +11,7 @@ public final class NativeIntegrationProbe extends JavaPlugin {
     private long nativeStarts(World world, int x, int z) {
         var level = ((org.bukkit.craftbukkit.CraftWorld) world).getHandle();
         var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-        return level.getChunk(x, z).getAllStarts().entrySet().stream().filter(entry -> entry.getValue().isValid())
+        return level.getChunk(x, z).getAllStarts().entrySet().stream().filter(entry -> !entry.getValue().getPieces().isEmpty())
             .filter(entry -> registry.getKey(entry.getKey()).getNamespace().equals("terra2")).count();
     }
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {

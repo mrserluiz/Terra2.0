@@ -54,7 +54,7 @@ public class NMSBiomeProvider extends BiomeSource {
     }
 
     @Override
-    public net.minecraft.world.level.biome.BiomeResolver createResolver(@NotNull Sampler sampler) {
+    public net.minecraft.world.level.biome.NoiseBiomeResolver createResolver(@NotNull Sampler sampler) {
         return (x,y,z) -> biomeRegistry.getOrThrow(key(original(x << 2,y << 2,z << 2)));
     }
     public boolean vanillaCompatible() { return compatibility != null && compatibility.vanilla; }

@@ -3,9 +3,11 @@ package com.dfsek.terra.bukkit.nms.config;
 import com.dfsek.tectonic.api.config.template.annotations.Default;
 import com.dfsek.tectonic.api.config.template.annotations.Value;
 import com.dfsek.tectonic.api.config.template.object.ObjectTemplate;
-import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.commands.arguments.ParticleArgument;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.attribute.AmbientParticle;
@@ -48,7 +50,10 @@ public class BiomeParticleConfigTemplate implements ObjectTemplate<AmbientPartic
             });
             source=source.substring(0,start)+options;
         }
-        return ParticleArgument.readParticle(new StringReader(source),
-            HolderLookup.Provider.create(Stream.of(BuiltInRegistries.PARTICLE_TYPE)));
+        int optionsStart = source.indexOf('{');
+        var options = optionsStart < 0 ? new CompoundTag() : TagParser.parseCompoundFully(source.substring(optionsStart));
+        options.putString("type", (optionsStart < 0 ? source : source.substring(0, optionsStart)).trim());
+        return ParticleTypes.CODEC.parse(RegistryOps.create(NbtOps.INSTANCE,
+            HolderLookup.Provider.create(Stream.of(BuiltInRegistries.PARTICLE_TYPE))), options).getOrThrow();
     }
 }

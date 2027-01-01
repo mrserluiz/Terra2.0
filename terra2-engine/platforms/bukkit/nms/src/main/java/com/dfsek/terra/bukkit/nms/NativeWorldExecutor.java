@@ -37,7 +37,7 @@ public final class NativeWorldExecutor {
     public ChunkGeneratorStructureState placementState(ServerLevel level, ChunkGenerator generator, RandomState random) {
         assertWorld(level);
         return ChunkGeneratorStructureState.createForNormal(random, level.getSeed(), generator.getOrigin(random), generator.getBiomeSource(),
-            graph.sourceLookup(Registries.STRUCTURE_SET), level.spigotConfig);
+            graph.sourceLookup(Registries.STRUCTURE_SET), level.paperConfig());
     }
     public void verify(ServerLevel level) { assertWorld(level); }
     public NativeResourceGraph graph() { return graph; }
@@ -47,15 +47,17 @@ public final class NativeWorldExecutor {
         assertWorld(level);
         var holder = graph.resource(Registries.STRUCTURE, structureId);
         requirePersistentAlias(registries, holder);
-        return holder.value().generate(holder, level.dimension(), registries, generator, generator.getBiomeSource(), random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), random,
-            templates, level.getSeed(), chunk, references, level, holder.value().biomes()::contains);
+        var start = holder.value().generate(holder, level.dimension(), registries, generator, generator.getBiomeSource(), random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED), random,
+            templates, level.getSeed(), chunk, level, holder.value().biomes()::contains);
+        if(start != null) start.setReferences(references);
+        return start;
     }
     /** Native placement runs the pool elements' full processor lists, block/entity NBT and afterPlace handlers. */
     public void place(ServerLevel level, WorldGenLevel region, StructureStart start, StructureManager structures,
         ChunkGenerator generator, RandomSource random, BoundingBox clip, ChunkPos chunk) {
         assertWorld(level);
         if(region.getLevel() != level) throw new IllegalStateException("Structure region belongs to another world");
-        if(!start.isValid()) return;
+        if(start == null || start.getPieces().isEmpty()) return;
         if(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure()) == null)
             throw new IllegalStateException("Structure is not registered for safe persistence");
         start.placeInChunk(region, structures, generator, random, clip, chunk);

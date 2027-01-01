@@ -90,9 +90,12 @@ public class Reflection {
 
     @Proxies(net.minecraft.server.level.ServerLevel.class)
     public interface ServerLevelProxy {
+        @FieldGetter("uncachedBiomeResolver")
+        net.minecraft.world.level.biome.BiomeManager getUncachedBiomeResolver(net.minecraft.server.level.ServerLevel instance);
+
         @FieldSetter("uncachedBiomeResolver")
         void setUncachedBiomeResolver(net.minecraft.server.level.ServerLevel instance,
-            net.minecraft.world.level.biome.BiomeResolver resolver);
+            net.minecraft.world.level.biome.BiomeManager resolver);
     }
 
 

@@ -36,7 +36,7 @@ public final class NativeTemplateRepository extends ConcurrentHashMap<Identifier
                 if(Files.isSymbolicLink(asset.file) || Files.size(asset.file) > 8L * 1024 * 1024)
                     throw new IOException("Invalid private template file: " + asset.file);
                 var nbt = NativeTemplateScope.rewrite(NativeTemplateScope.read(Files.readAllBytes(asset.file)), asset.scope);
-                var template = new StructureTemplate(); template.load(net.minecraft.core.registries.BuiltInRegistries.BLOCK, nbt);
+                var template = StructureTemplate.load(net.minecraft.core.registries.BuiltInRegistries.BLOCK, nbt);
                 return Optional.of(template);
             } catch(IOException error) { throw new UncheckedIOException("Cannot load private template " + key, error); }
         });

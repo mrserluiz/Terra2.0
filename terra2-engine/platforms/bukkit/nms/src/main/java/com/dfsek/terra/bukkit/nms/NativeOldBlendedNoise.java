@@ -19,8 +19,8 @@ public final class NativeOldBlendedNoise implements Sampler {
         var zero=DensityFunctions.constant(0);
         var router=new NoiseRouter(zero,zero,zero,zero,zero,zero,zero,operator);
         var noises=registries.lookupOrThrow(net.minecraft.core.registries.Registries.NOISE);
-        seeded=Caffeine.newBuilder().maximumSize(64).build(seed->RandomState.create(noises,seed,false,
-            net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),-64,router).getSampler(operator));
+        seeded=Caffeine.newBuilder().maximumSize(64).build(seed->new RandomState(noises,seed,false,router,
+            new net.minecraft.world.level.levelgen.VerticalAnchor.Context(-64,384,63)).getSampler(operator));
     }
     @Override public double getSample(long seed,double x,double z){throw new UnsupportedOperationException("3D density only");}
     @Override public double getSample(long seed,double x,double y,double z){

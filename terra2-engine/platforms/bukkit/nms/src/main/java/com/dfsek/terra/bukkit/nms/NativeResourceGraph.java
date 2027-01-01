@@ -75,14 +75,7 @@ public final class NativeResourceGraph {
             .forEach(data -> data.runWithArguments(this::declare));
         // Sources for built-in-registry tags (blocks/items/entities) also need a private lookup.
         base.listRegistries().forEach(lookup -> declareTags(lookup));
-        ops = RegistryOps.create(JsonOps.INSTANCE, new RegistryOps.RegistryInfoLookup() {
-            @SuppressWarnings("unchecked") public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
-                Node<?> node = nodes.get(key);
-                if(node != null) return Optional.of((HolderGetter<T>) node.lookup);
-                return base.lookup(key).map(lookup -> lookup);
-            }
-            public HolderLookup.Provider lookupForValueCopyViaBuilders() { return provider; }
-        });
+        ops = RegistryOps.create(JsonOps.INSTANCE, provider);
         // All reference holders have been declared, including cycles between pools.
         for(Node<?> node : nodes.values()) node.decode();
     }
