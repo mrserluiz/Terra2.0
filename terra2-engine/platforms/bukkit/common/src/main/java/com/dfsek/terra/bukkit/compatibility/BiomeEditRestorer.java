@@ -87,14 +87,15 @@ public final class BiomeEditRestorer implements Listener,AutoCloseable {
             targets.put(id,target);
         }
         var writes=new ArrayList<Cell>();
+        var snapshot=chunk.getChunkSnapshot(false,true,false);
         int bx=chunk.getX()<<4,bz=chunk.getZ()<<4;
         for(int y=data.minY;y<data.minY+data.height;y+=4)for(int z=bz;z<bz+16;z+=4)for(int x=bx;x<bx+16;x+=4) {
             var id=data.at(x,y,z).orElseThrow();
             if(BiomeEditOverrides.isUnset(id))continue;
             var target=targets.get(id);
-            if(!world.getBiome(x,y,z).equals(target))writes.add(new Cell(x,y,z,target));
+            if(!BiomeCells.matches(snapshot,x,y,z,target))writes.add(new Cell(x,y,z,target));
         }
-        for(var cell:writes)world.setBiome(cell.x(),cell.y(),cell.z(),cell.target());
+        for(var cell:writes)BiomeCells.set(world,cell.x(),cell.y(),cell.z(),cell.target());
         if(!writes.isEmpty())plugin.visualRefresh().request(world,chunk.getX(),chunk.getZ());
         return writes.size();
     }

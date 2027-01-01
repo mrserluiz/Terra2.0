@@ -1,0 +1,27 @@
+# Paper 26.4.1 native adapter
+
+Target: Paper 26.4.1 build 94 (beta), Java 25, Terra2 7.5.0-BETA. The 7.4.1 release remains for Paper 26.3.
+
+| Surface | 26.4.1 adaptation |
+| --- | --- |
+| Terrain | buildTerrain no longer receives BiomeManager; NoiseColumn moves to levelgen and uses indexed solid/fluid cells. getFirstFreeHeight retains Terra palette predicates and the existing top-down query. |
+| Biomes | BiomeSource returns NoiseBiomeResolver. ServerLevel caches a BiomeManager. LegacyBiomeCellResolver keeps original 4x4x4 pack cells coherent in the new per-block storage and in unloaded reads, without vanilla baked jitter. It samples only 64 source cells per section and expands them to 4096 stored values; failed binding still rolls back. |
+| Structures | createStructures returns a CompletableFuture; record starts after completion. Structure.generate drops the reference count argument and may return null; preserve references explicitly. Placement state receives paperConfig(). |
+| Registry graph | RegistryOps accepts HolderGetter.Provider directly; retain the private provider for forward references and per-pack scope. |
+| Density | RandomState receives an explicit VerticalAnchor.Context. Aether density parity is still checked across seeds and gradients. |
+| Templates | StructureTemplate.load is static and returns the loaded template; retain the return value in production and in the legacy data-fixer roundtrip test. |
+| Loot | LootItemFunction delegates validation through Validatable; do not call removed getReferencedContextParams. Retain the original modifier and per-world fresh-loot interception. |
+| Particles | Decode migrated particle SNBT with the native ParticleTypes codec and registry-aware NbtOps. |
+| Commands | Cloud 2.0.1 native Brigadier mapper reflects the removed ArgumentTypeInfos class. Use its supported LegacyPaper/Bukkit backend with a Bukkit sender mapper and async completions, without patching the dependency. Permissions map back to the original sender. |
+
+The wrapper and CI both use Gradle 9.7.1. Server downloads remain pinned and checksum-verified. Official Geyser validation targets 2.13.0 build 1359; no fork is compiled.
+
+## Dense storage and old records
+
+Sidecars and explicit overlays retain their existing 4x4x4 schema. SetBiomeCommand writes all 64 blocks, records all old values for rollback, and the restorer scans the complete cell, including a damaged corner with a correct anchor. Natural opt-in plains repair checks each individual block and preserves other biomes inside that same cell. This is an explicit legacy-pack compatibility policy for authorized Terra worlds, not a change to vanilla worlds or a new arbitrary per-block sidecar schema.
+
+## Evidence and limits
+
+A temporary diagnostic JAR rebuilt the changed adapter and startup classes against the official Paper server; it is not the release artifact. The two-boot HYDRAXIA biome probe passed: TERRA2_UNLOADED_RESOLVER_OK and TERRA2_BIOME_COMPAT_OK recovery=true, 1368 blocks compared. This checks custom/projection identities, unloaded reads, independent recovery and restart, rather than a visual client session.
+
+The release must come from the full source CI, not the diagnostic JAR. Its status, source, artifact and digest belong in the release notes after validation. Retain generation authorization, protected worlds and the default-disabled plains repair. Native datapacks converted for an older DataVersion must be reconverted from their original source before use on 26.4.1.

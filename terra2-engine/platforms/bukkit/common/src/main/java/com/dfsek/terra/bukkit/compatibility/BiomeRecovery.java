@@ -110,10 +110,8 @@ final class BiomeRecovery implements AutoCloseable {
         int bx=chunk.getX()<<4,bz=chunk.getZ()<<4;
         for(int y=original.minY;y<original.minY+original.height;y+=4)for(int z=0;z<16;z+=4)for(int x=0;x<16;x+=4) {
             var id=original.at(bx+x,y,bz+z).orElseThrow();
-            var actual=snapshot.getBiome(x,y,z).getKey().toString();
-            if(targets.containsKey(id) && actual.equals("minecraft:plains")) {
-                world.setBiome(bx+x,y,bz+z,targets.get(id));changed=true;
-            }
+            if(targets.containsKey(id))
+                changed |= BiomeCells.repairPlains(world,snapshot,bx+x,y,bz+z,targets.get(id));
         }
         if(changed)plugin.visualRefresh().request(world,chunk.getX(),chunk.getZ());
     }

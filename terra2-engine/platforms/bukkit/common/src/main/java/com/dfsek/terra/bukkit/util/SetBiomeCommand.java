@@ -47,7 +47,7 @@ public final class SetBiomeCommand {
         return new Bounds(coordinate(min,"X"),coordinate(min,"Y"),coordinate(min,"Z"),coordinate(max,"X"),coordinate(max,"Y"),coordinate(max,"Z"));
     }
     private static int coordinate(Object vector,String axis) throws ReflectiveOperationException {return (Integer)call(vector,"getBlock"+axis);}
-    private record Cell(int x,int y,int z,org.bukkit.block.Biome old) {}
+    private record Cell(int x,int y,int z,com.dfsek.terra.bukkit.compatibility.BiomeCells.Snapshot old) {}
     private record ChunkKey(int x,int z) {}
     public int apply(World world,String id,int minX,int minY,int minZ,int maxX,int maxY,int maxZ) throws Exception {
         if(!Bukkit.isPrimaryThread() || Bukkit.getName().equalsIgnoreCase("Folia"))throw new IllegalArgumentException("Esta edição exige Paper e a thread do mundo");
@@ -66,7 +66,7 @@ public final class SetBiomeCommand {
             if(!world.isChunkLoaded(x>>4,z>>4))throw new IllegalArgumentException("Carregue antes todos os chunks da seleção; nenhum chunk será gerado pela edição");
             var key=new ChunkKey(x>>4,z>>4);var indices=edits.computeIfAbsent(key,k->new HashMap<>());
             if(edits.size()>64)throw new IllegalArgumentException("Limite: 64 chunks por edição");
-            for(int y=y0;y<=y1;y+=4){cells.add(new Cell(x,y,z,world.getBiome(x,y,z)));indices.put(((y-world.getMinHeight())>>2)*16+((z&15)>>2)*4+((x&15)>>2),identity);}
+            for(int y=y0;y<=y1;y+=4){cells.add(new Cell(x,y,z,com.dfsek.terra.bukkit.compatibility.BiomeCells.capture(world,x,y,z)));indices.put(((y-world.getMinHeight())>>2)*16+((z&15)>>2)*4+((x&15)>>2),identity);}
         }
         var oldPayloads=new HashMap<ChunkKey,byte[]>();var payloads=new LinkedHashMap<ChunkKey,byte[]>();
         for(var e:edits.entrySet()) {
@@ -75,11 +75,11 @@ public final class SetBiomeCommand {
         }
         int written=0;
         try {
-            for(var cell:cells){world.setBiome(cell.x(),cell.y(),cell.z(),target);written++;}
+            for(var cell:cells){written++;com.dfsek.terra.bukkit.compatibility.BiomeCells.set(world,cell.x(),cell.y(),cell.z(),target);}
             for(var e:payloads.entrySet())world.getChunkAt(e.getKey().x(),e.getKey().z()).getPersistentDataContainer().set(BiomeEditOverrides.KEY,PersistentDataType.BYTE_ARRAY,e.getValue());
         }catch(Exception failure) {
             try {
-                for(int i=0;i<written;i++){var cell=cells.get(i);world.setBiome(cell.x(),cell.y(),cell.z(),cell.old());}
+                for(int i=0;i<written;i++){var cell=cells.get(i);cell.old().restore(world);}
                 for(var e:oldPayloads.entrySet()){var pdc=world.getChunkAt(e.getKey().x(),e.getKey().z()).getPersistentDataContainer();if(e.getValue()==null)pdc.remove(BiomeEditOverrides.KEY);else pdc.set(BiomeEditOverrides.KEY,PersistentDataType.BYTE_ARRAY,e.getValue());}
             }catch(Exception rollback){failure.addSuppressed(rollback);}
             GenerationReport.failure("Setbiome",world.getName(),wrapper.getPack().getID(),failure);throw failure;

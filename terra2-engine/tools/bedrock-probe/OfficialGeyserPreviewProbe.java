@@ -167,6 +167,7 @@ public final class OfficialGeyserPreviewProbe extends JavaPlugin {
             require(editor.apply(nativeWorld,target,0,64,0,3,67,3)==1,"A single actual Paper biome cell edited");
             var edited=terra.biomeService().at(nativeWorld,0,64,0).orElseThrow();require(edited.terraId().equals(target),"Own reader resolves saved edits in CUSTOM worlds");
             require(nativeWorld.getBiome(0,64,0).getKey().toString().equals(edited.registeredId()),"Actual Paper biome and own identity agree");
+            require(com.dfsek.terra.bukkit.compatibility.BiomeCells.matches(nativeWorld.getChunkAt(0,0).getChunkSnapshot(false,true,false),0,64,0,Registry.BIOME.get(NamespacedKey.fromString(edited.registeredId()))),"Every edited block keeps the custom biome for Java and Bedrock");
             require(PositionVisualResolver.at(nativeWorld,0,64,0).orElseThrow().source().equals("PERSISTED_EDIT"),"Bedrock visual resolver follows edited identity");
             require(nativeWorld.getBlockAt(0,64,0).getBlockData().getAsString().equals(blockBefore),"Biome edits do not regenerate blocks");
             String untouched=nativeWorld.getBiome(4,64,0).getKey().toString();

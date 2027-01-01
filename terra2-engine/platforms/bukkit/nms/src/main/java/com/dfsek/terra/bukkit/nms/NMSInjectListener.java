@@ -56,9 +56,8 @@ public class NMSInjectListener implements Listener {
             WorldGenContext worldGenContext = Reflection.CHUNKMAP.getWorldGenContext(chunkMap);
             NativeWorldExecutor nativeExecutor = ((NMSPlatform) plugin.platform()).nativeRuntime().bind(serverWorld, worldGenContext.structureManager());
             var oldResolver=Reflection.SERVER_LEVEL.getUncachedBiomeResolver(serverWorld);
-            var resolver=new net.minecraft.world.level.biome.BiomeManager(
-                provider.createUncachedResolver(serverWorld.getChunkSource().randomState()),
-                net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(craftWorld.getSeed()));
+            var resolver=new LegacyBiomeCellResolver(
+                provider.createUncachedResolver(serverWorld.getChunkSource().randomState()), craftWorld.getSeed());
             try {
             Reflection.SERVER_LEVEL.setUncachedBiomeResolver(serverWorld,resolver);
             Reflection.CHUNKMAP.setWorldGenContext(chunkMap, new WorldGenContext(

@@ -67,6 +67,14 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
     }
 
     @Override
+    public CompletableFuture<ChunkAccess> createBiomes(net.minecraft.world.level.biome.NoiseBiomeResolver resolver,
+                                                        RandomState random, ChunkAccess chunk) {
+        // Paper 26.4 stores biome IDs per block. Keep legacy pack identities and sidecars coherent.
+        chunk.fillBiomes(new LegacyBiomeCellResolver(resolver, seed));
+        return CompletableFuture.completedFuture(chunk);
+    }
+
+    @Override
     public void applyBiomeDecoration(@NotNull WorldGenLevel world, @NotNull ChunkAccess chunk,
                                      @NotNull StructureManager structureAccessor) {
         if(!pack.getContext().get(PreLoadCompatibilityOptions.class).vanillaFeatures()) {

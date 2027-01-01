@@ -82,6 +82,15 @@ public final class BiomeCompatibilityProbe extends JavaPlugin {
                 var item=api.at(world,0,y,0).orElseThrow();
                 require(world.getBiome(0,y,0).getKey().toString().equals(item.vanillaReference()),"Vertical vanilla reference at "+y);
             }
+            for(var targetWorld:List.of(world,control)) {
+                var wrapper=(com.dfsek.terra.bukkit.generator.BukkitChunkGeneratorWrapper)targetWorld.getGenerator();
+                var snapshot=targetWorld.getChunkAt(0,0).getChunkSnapshot(false,true,false);
+                for(int x=0;x<16;x+=4)for(int z=0;z<16;z+=4) {
+                    var id=wrapper.biomeCompatibility().identity(wrapper.getPack().getBiomeProvider().getBiome(x,64,z,targetWorld.getSeed()));
+                    var expected=Registry.BIOME.get(NamespacedKey.fromString(wrapper.biomeCompatibility().vanilla?id.vanillaReference():id.registeredId()));
+                    require(BiomeCells.matches(snapshot,x,64,z,expected),"All 64 stored block biomes match their original Terra cell");
+                }
+            }
             // Negative coordinates and vertical bounds, independent of the current Bukkit biome.
             world.getChunkAt(-1,-2);
             require(api.at(world,-16,-64,-32).isPresent(),"Negative chunk coordinates preserved");
@@ -93,6 +102,18 @@ public final class BiomeCompatibilityProbe extends JavaPlugin {
                 require(world.getBlockAt(x,y,z).getBlockData().getAsString().equals(control.getBlockAt(x,y,z).getBlockData().getAsString()),"Terrain/decorations changed at "+x+","+y+","+z+" actual="+world.getBlockAt(x,y,z).getBlockData().getAsString()+" control="+control.getBlockAt(x,y,z).getBlockData().getAsString());
                 compared++;
             }
+            var editWrapper=(com.dfsek.terra.bukkit.generator.BukkitChunkGeneratorWrapper)control.getGenerator();
+            String naturalId=editWrapper.getPack().getBiomeProvider().getBiome(8,68,8,control.getSeed()).getID();
+            String editId=editWrapper.getPack().getBiomeProvider().stream().filter(b->!b.getID().equals(naturalId)).findFirst().orElseThrow().getID();
+            var editor=new com.dfsek.terra.bukkit.util.SetBiomeCommand(terra);
+            require(editor.apply(control,editId,8,68,8,11,71,11)==1,"One explicit 4x4x4 cell edited");
+            var edited=api.at(control,8,68,8).orElseThrow();
+            var editBiome=Registry.BIOME.get(NamespacedKey.fromString(edited.registeredId()));
+            require(BiomeCells.matches(control.getChunkAt(0,0).getChunkSnapshot(false,true,false),8,68,8,editBiome),"Setbiome updates all 64 stored blocks");
+            control.setBiome(11,71,11,org.bukkit.block.Biome.DESERT);
+            require(terra.biomeEditRestorer().restore(control.getChunkAt(0,0))==1,"A corrupt corner is restored even when the cell anchor is intact");
+            require(BiomeCells.matches(control.getChunkAt(0,0).getChunkSnapshot(false,true,false),8,68,8,editBiome),"All 64 edited blocks restored");
+            getLogger().info("TERRA2_DENSE_BIOME_CELLS_OK generation=true edit=true cornerRecovery=true");
             var chunk=world.getChunkAt(0,0); var pdc=chunk.getPersistentDataContainer();
             byte[] bytes=pdc.get(PersistedBiomeService.KEY,PersistentDataType.BYTE_ARRAY);
             require(bytes!=null,"Identity is in the same chunk persistent data");
@@ -146,6 +167,8 @@ public final class BiomeCompatibilityProbe extends JavaPlugin {
             pdc.remove(PersistedBiomeService.KEY);
             control.setBiome(0,64,0,org.bukkit.block.Biome.PLAINS);
             control.setBiome(4,64,0,org.bukkit.block.Biome.DESERT);
+            control.setBiome(3,67,3,org.bukkit.block.Biome.PLAINS);
+            control.setBiome(2,66,2,org.bukkit.block.Biome.DESERT);
             terra.biomeEditRestorer().enqueue(chunk);
             terra.biomeEditRestorer().enqueue(control.getChunkAt(0,0));
             awaitRecovery(world,control,identity,compared,expected,other,block,old,200);
@@ -161,6 +184,9 @@ public final class BiomeCompatibilityProbe extends JavaPlugin {
                 return;
             }
             require(control.getBiome(4,64,0).equals(org.bukkit.block.Biome.DESERT),"Unrelated biome left intact");
+            require(control.getBiome(3,67,3).equals(expected),"Natural repair covers a non-anchor block");
+            require(control.getBiome(2,66,2).equals(org.bukkit.block.Biome.DESERT),"Natural repair preserves an unrelated block inside the same cell");
+            control.setBiome(2,66,2,expected);
             require(control.getBlockAt(0,64,0).getBlockData().getAsString().equals(block),"Blocks unchanged");
             // Put the isolated fixture back so the next boot can run the same checks.
             control.setBiome(4,64,0,other);
