@@ -152,17 +152,20 @@ public final class OfficialGeyserPreviewProbe extends JavaPlugin {
             }
             String target=nativeWrapper.getPack().getBiomeProvider().stream().findFirst().orElseThrow().getID();
             var editor=new com.dfsek.terra.bukkit.util.SetBiomeCommand(terra);
-            var fawe=Bukkit.getPluginManager().getPlugin("FastAsyncWorldEdit");require(fawe!=null && fawe.isEnabled(),"Official FAWE 2.16.1 loads alongside Terra2");
-            var faweLoader=fawe.getClass().getClassLoader();
-            var adapter=Class.forName("com.sk89q.worldedit.bukkit.BukkitAdapter",false,faweLoader);
-            Object adaptedWorld=adapter.getMethod("adapt",org.bukkit.World.class).invoke(null,nativeWorld);
-            var vec=Class.forName("com.sk89q.worldedit.math.BlockVector3",false,faweLoader);
-            Object low=vec.getMethod("at",int.class,int.class,int.class).invoke(null,-8,64,-4),high=vec.getMethod("at",int.class,int.class,int.class).invoke(null,3,67,3);
-            var regionType=Class.forName("com.sk89q.worldedit.regions.CuboidRegion",false,faweLoader);
-            Object selection=regionType.getConstructor(Class.forName("com.sk89q.worldedit.world.World",false,faweLoader),vec,vec).newInstance(adaptedWorld,low,high);
-            var bounds=com.dfsek.terra.bukkit.util.SetBiomeCommand.selectionBounds(selection,faweLoader);
-            require(bounds.minX()==-8 && bounds.minY()==64 && bounds.minZ()==-4 && bounds.maxX()==3 && bounds.maxY()==67 && bounds.maxZ()==3,"Real FAWE cuboid selection adapter retains coordinates and vertical range");
-            getLogger().info("TERRA2_FAWE_SELECTION_OK version="+fawe.getDescription().getVersion()+" realPlayerSession=false voxelSniperTest=false");
+            var fawe=Bukkit.getPluginManager().getPlugin("FastAsyncWorldEdit");
+            if(fawe!=null) {
+                require(fawe.isEnabled(),"Official FAWE 2.16.3 loads alongside Terra2");
+                var faweLoader=fawe.getClass().getClassLoader();
+                var adapter=Class.forName("com.sk89q.worldedit.bukkit.BukkitAdapter",false,faweLoader);
+                Object adaptedWorld=adapter.getMethod("adapt",org.bukkit.World.class).invoke(null,nativeWorld);
+                var vec=Class.forName("com.sk89q.worldedit.math.BlockVector3",false,faweLoader);
+                Object low=vec.getMethod("at",int.class,int.class,int.class).invoke(null,-8,64,-4),high=vec.getMethod("at",int.class,int.class,int.class).invoke(null,3,67,3);
+                var regionType=Class.forName("com.sk89q.worldedit.regions.CuboidRegion",false,faweLoader);
+                Object selection=regionType.getConstructor(Class.forName("com.sk89q.worldedit.world.World",false,faweLoader),vec,vec).newInstance(adaptedWorld,low,high);
+                var bounds=com.dfsek.terra.bukkit.util.SetBiomeCommand.selectionBounds(selection,faweLoader);
+                require(bounds.minX()==-8 && bounds.minY()==64 && bounds.minZ()==-4 && bounds.maxX()==3 && bounds.maxY()==67 && bounds.maxZ()==3,"Real FAWE cuboid selection adapter retains coordinates and vertical range");
+                getLogger().info("TERRA2_FAWE_SELECTION_OK version="+fawe.getDescription().getVersion()+" realPlayerSession=false voxelSniperTest=false");
+            } else getLogger().info("TERRA2_FAWE_NOT_TESTED optional stock FAWE check excluded from Geyser baseline; Paper 26.4.1-compatible WorldEdit/FAWE required for player selections");
             var blockBefore=nativeWorld.getBlockAt(0,64,0).getBlockData().getAsString();
             require(editor.apply(nativeWorld,target,0,64,0,3,67,3)==1,"A single actual Paper biome cell edited");
             var edited=terra.biomeService().at(nativeWorld,0,64,0).orElseThrow();require(edited.terraId().equals(target),"Own reader resolves saved edits in CUSTOM worlds");

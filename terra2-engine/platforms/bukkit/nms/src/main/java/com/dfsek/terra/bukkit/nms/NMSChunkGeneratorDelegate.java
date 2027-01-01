@@ -136,18 +136,29 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
             @NotNull RandomState noiseConfig, @NotNull StructureManager structureAccessor,
             @NotNull WorldGenRegion region,
             java.util.Set<net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> biomes) {
-        return vanilla.buildTerrain(chunk,blender,noiseConfig,structureAccessor,region,biomes)
-            .thenApply(c -> {
-                LevelAccessor level = Reflection.STRUCTURE_MANAGER.getLevel(structureAccessor);
-                BiomeProvider biomeProvider = pack.getBiomeProvider();
-                PreLoadCompatibilityOptions compatibilityOptions = pack.getContext().get(PreLoadCompatibilityOptions.class);
-                if(compatibilityOptions.isBeard()) {
-                    beard(structureAccessor, chunk, new BukkitWorldProperties(level.getMinecraftWorld().getWorld()),
-                        biomeProvider, compatibilityOptions);
-                }
-                terraBiomes.persist(c);
-                return c;
-            });
+        // 26.4's vanilla material builder collapses Bukkit noise blocks to SOLID/STONE.
+        // Terra already owns density, carving and material palettes: write its terrain once,
+        // then let Paper continue its normal structure/feature/light/save stages.
+        return CompletableFuture.supplyAsync(() -> {
+            var world = region.getLevel().getWorld();
+            var data = new org.bukkit.craftbukkit.generator.CraftChunkData(world, chunk);
+            var properties = new BukkitWorldProperties(world);
+            try {
+                delegate.generateChunkData(new com.dfsek.terra.bukkit.generator.BukkitProtoChunk(data), properties,
+                    pack.getBiomeProvider(), chunk.getPos().x(), chunk.getPos().z());
+            } catch(RuntimeException | LinkageError failed) {
+                com.dfsek.terra.bukkit.util.GenerationReport.failure("native terrain " + chunk.getPos(), world.getName(), pack.getID(), failed);
+                throw failed;
+            } finally {
+                data.breakLink();
+            }
+            var options = pack.getContext().get(PreLoadCompatibilityOptions.class);
+            if(options.isBeard()) beard(structureAccessor, chunk, properties, pack.getBiomeProvider(), options);
+            net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(chunk,
+                java.util.EnumSet.of(Types.OCEAN_FLOOR_WG, Types.WORLD_SURFACE_WG));
+            terraBiomes.persist(chunk);
+            return chunk;
+        }, io.papermc.paper.FeatureHooks.getWorldgenExecutor());
     }
 
     private void beard(StructureManager structureAccessor, ChunkAccess chunk, WorldProperties world, BiomeProvider biomeProvider,

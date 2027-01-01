@@ -15,10 +15,15 @@ version=meta['version'];number=meta['build'];info=meta['downloads']['spigot']
 data=fetch(f'https://download.geysermc.org/v2/projects/geyser/versions/{version}/builds/{number}/downloads/spigot')
 assert hashlib.sha256(data).hexdigest()==info['sha256'];(PLUGINS/'Geyser-Spigot.jar').write_bytes(data)
 (SERVER/'geyser-release.json').write_text(json.dumps(meta,indent=2))
-# Official published FAWE binary, pinned and verified; no WorldEdit fork maintained here.
-fawe=fetch('https://cdn.modrinth.com/data/z4HZZnLr/versions/b9Fl6Ct5/FastAsyncWorldEdit-Bukkit-2.16.1.jar')
-assert hashlib.sha512(fawe).hexdigest()=='239344f1e906aac37ffed4939ea30a5ba1a1a3935dd4930067e25b8f9864b081ce3ad72473f4a93af8235a70824900649c4450983b2b3dda57d2df655ea3cb4b'
-(PLUGINS/'FastAsyncWorldEdit.jar').write_bytes(fawe)
+# FAWE 2.16.1/2.16.3 reference removed Registries.CONFIGURED_FEATURE on 26.4.1.
+# Keep a separate opt-in stock-plugin check; do not mistake an external boot failure
+# for a Terra/Geyser protocol failure or claim FAWE compatibility from this baseline.
+fawe_test = os.environ.get('TERRA2_TEST_FAWE') == '1'
+if fawe_test:
+    # Official published FAWE binary, pinned and verified; no WorldEdit fork maintained here.
+    fawe=fetch('https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar')
+    assert hashlib.sha512(fawe).hexdigest()=='bb133e5cf1ecac8c6044d35e349e8d6536179b2f53c6bc4193df5643f1a1bcfc98e35226f5c718a753b89ad01f9bed1e3e2a3f903ed4fb34c39f9b1232f3bdde'
+    (PLUGINS/'FastAsyncWorldEdit.jar').write_bytes(fawe)
 
 terra=ROOT/'platforms/bukkit/build/libs/Terra2-bukkit-7.5.0-BETA.jar';shutil.copy(terra,PLUGINS/terra.name)
 td=PLUGINS/'Terra2';(td/'packs').mkdir(parents=True,exist_ok=True);(td/'bedrock').mkdir(exist_ok=True)
@@ -45,4 +50,4 @@ for phase in ('create','restart'):
     if 'TERRA2_OFFICIAL_GEYSER_PREVIEW_OK' not in log or 'TERRA2_OFFICIAL_GEYSER_PREVIEW_FAILED' in log:
         print(log[-40000:]);raise RuntimeError('Official Geyser test failed: '+phase)
     print(phase+': TERRA2_OFFICIAL_GEYSER_PREVIEW_OK',flush=True)
-(SERVER/'result.json').write_text(json.dumps({'status':'PASSED','officialGeyserVersion':version,'officialGeyserBuild':number,'startup':True,'restart':True,'clientVisualTest':False},indent=2))
+(SERVER/'result.json').write_text(json.dumps({'status':'PASSED','officialGeyserVersion':version,'officialGeyserBuild':number,'startup':True,'restart':True,'clientVisualTest':False,'faweSelectionTest':fawe_test},indent=2))

@@ -50,6 +50,7 @@ public final class AetherPackProbe extends JavaPlugin {
    trees.merge(biome,logs,Integer::sum);
    if(land)solids++;else voids++;
   }
+  getLogger().info("AETHER_GENERATION_COUNTS land="+solids+" void="+voids+" logs="+trees+" populators="+world.getPopulators()+" stages="+pack.getStages().size());
   if(trees.values().stream().mapToInt(Integer::intValue).sum()==0)throw new IllegalStateException("Terra vegetation stages did not run");
   if(solids==0||voids==0||starts!=0)throw new IllegalStateException("Expected island/void without native structures: "+solids+"/"+voids+" starts="+starts);
   var appearances=new TreeMap<>(terra.platform().bedrockBiomeAppearances());

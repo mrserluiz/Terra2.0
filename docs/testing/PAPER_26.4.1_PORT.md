@@ -4,7 +4,7 @@ Target: Paper 26.4.1 build 94 (beta), Java 25, Terra2 7.5.0-BETA. The 7.4.1 rele
 
 | Surface | 26.4.1 adaptation |
 | --- | --- |
-| Terrain | buildTerrain no longer receives BiomeManager; NoiseColumn moves to levelgen and uses indexed solid/fluid cells. getFirstFreeHeight retains Terra palette predicates and the existing top-down query. |
+| Terrain | Write Terra terrain/materials directly through CraftChunkData and prime worldgen heightmaps; the 26.4 vanilla material builder otherwise reduces custom Bukkit materials to stone. Preserve Paper feature/structure/light/save stages. buildTerrain no longer receives BiomeManager; NoiseColumn moves to levelgen and uses indexed solid/fluid cells. getFirstFreeHeight retains Terra palette predicates and the existing top-down query. |
 | Biomes | BiomeSource returns NoiseBiomeResolver. ServerLevel caches a BiomeManager. LegacyBiomeCellResolver keeps original 4x4x4 pack cells coherent in the new per-block storage and in unloaded reads, without vanilla baked jitter. It samples only 64 source cells per section and expands them to 4096 stored values; failed binding still rolls back. |
 | Structures | createStructures returns a CompletableFuture; record starts after completion. Structure.generate drops the reference count argument and may return null; preserve references explicitly. Placement state receives paperConfig(). |
 | Registry graph | RegistryOps accepts HolderGetter.Provider directly; retain the private provider for forward references and per-pack scope. |
@@ -25,3 +25,7 @@ Sidecars and explicit overlays retain their existing 4x4x4 schema. SetBiomeComma
 A temporary diagnostic JAR rebuilt the changed adapter and startup classes against the official Paper server; it is not the release artifact. The two-boot HYDRAXIA biome probe passed: TERRA2_UNLOADED_RESOLVER_OK and TERRA2_BIOME_COMPAT_OK recovery=true, 1368 blocks compared. This checks custom/projection identities, unloaded reads, independent recovery and restart, rather than a visual client session.
 
 The release must come from the full source CI, not the diagnostic JAR. Its status, source, artifact and digest belong in the release notes after validation. Retain generation authorization, protected worlds and the default-disabled plains repair. Native datapacks converted for an older DataVersion must be reconverted from their original source before use on 26.4.1.
+
+## External FAWE diagnostic
+
+Official FAWE 2.16.1 and 2.16.3 both fail startup on this pinned Paper build: NoSuchFieldError Registries.CONFIGURED_FEATURE. These upstream binaries are preserved unchanged. The Geyser baseline excludes them; TERRA2_TEST_FAWE=1 opts into the separate strict selection compatibility check. A baseline pass must not be reported as FAWE/player-selection approval. Geyser 2.13.0 may also log its own removed-Brigadier-mapper warning; that is distinct from the Terra command backend.
