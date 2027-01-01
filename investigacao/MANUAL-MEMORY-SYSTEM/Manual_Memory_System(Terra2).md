@@ -7,6 +7,48 @@ UPDATE > 00/00/00 - 00:00 - M003J
 =============================
 
 
+UPDATE > 01/01/27 - horário não aferido - M004E
+
+SESSÃO: K-20270101-terra2-paper2641-750
+PROJETO E OBJETIVO:
+Atualizar o motor independente Terra2 para Paper 26.4.1, preservando geração por mundo, cores e recuperação de biomas. MrSerLuiz solicitou a atualização e mantém a autorização de publicação; Kaelon realizou o porte e a validação. Créditos originais do Terra foram preservados.
+
+BASE E ESTADO DESTE CHECKPOINT:
+- Referência anterior: 7.4.1-BETA / Paper 26.3. Main estava em 898e677452a59c5bb84ee17842393ea334003287.
+- Nova linha: 7.5.0-BETA / Paper 26.4.1 build 94 (BETA) / Java 25, Gradle 9.7.1.
+- Código compilado: 3d63ff5bb1495ce68083b3066ff7d793129158d0, branch compat/paper-26.4.1.
+- CI 53157035136: controlador 26.4.1, controlador legado 26.2, motor nativo e receptor experimental de clima APROVADOS. O teste Geyser falhou ANTES da inicialização do servidor: download oficial interrompido, IncompleteRead (5.222.400 bytes recebidos, 48.966.163 faltando). Foi solicitado repetir SOMENTE esse job, preservando o mesmo artefato. Publicação da release ainda pendente neste registro.
+- JAR completo já baixado e inspecionado: Terra2-bukkit-7.5.0-BETA.jar, 14.023.288 bytes, SHA256 7db0717959700abbd736449886ce41819e5c248c5fcae58c5100a9b336e61957.
+- Artefato 18409191111: Terra2-engine-Paper-26.4.1. ZIP SHA256 ef947ac38a427b94dc272d6719af3f331faf117b91b2ce72f775e131c00469cd conferido. É o motor completo, sem depender do Terra original; o artefato Terra2-plugin continua sendo outro controlador.
+
+MUDANÇAS E CAUSAS CONFIRMADAS:
+1. Porte real das APIs: NoiseColumn movida, estruturas assíncronas, HolderGetter.Provider/RegistryOps, RandomState com VerticalAnchor.Context, partículas por codec, LootItemFunction/Validatable e template.load estático. Tanto produção quanto teste precisam conservar o template retornado.
+2. Cloud 2.0.1 não possui mapper Brigadier nativo compatível: referência a ArgumentTypeInfos removida na 26.4. Usado o backend Bukkit/LegacyPaper suportado, com novo BukkitCloudCommandSender, permissões do remetente original e autocompletar assíncrono. O teste do motor executa o comando addons, além dos comandos próprios já verificados.
+3. A 26.4.1 armazena biomas por bloco, antes agrupados em células 4³. A expansão vanilla com jitter divergia da grade persistida: Aether falhava com forest/grove diferentes no mesmo ponto.
+   LegacyBiomeCellResolver mantém a grade 4³ dos packs em armazenamento denso e em consultas de chunks descarregados. Amostra 64 células por seção e expande para 4096 valores sem recalcular noise para cada bloco. Isso é uma política explícita de compatibilidade dos mundos Terra autorizados; não modifica mundos vanilla.
+4. /setbiome agora escreve os 64 blocos de cada célula. Snapshot registra cada valor anterior para rollback. Restauração explícita verifica a célula inteira e detecta canto alterado mesmo com âncora correta. Recuperação natural opt-in restaura apenas blocos plains, preservando outros biomas inclusive dentro da mesma célula. Formato dos overlays/cópias 4³ foi preservado.
+5. A nova etapa vanilla de materiais reduz o resultado Bukkit a máscara SOLID e aplicava pedra: as ilhas tinham forma, mas os arquivos region continham apenas air/stone e as árvores não surgiam. O motor passou a escrever suas paletas diretamente com CraftChunkData no executor de geração Paper, com breakLink, heightmaps WG, beard opcional e persistência. Paper continua nas etapas normais de estruturas/features/luz/save; não foi simplesmente repetido o gerador vanilla.
+6. Ponte Geyser oficial 2.13.0 build 1359: ambientOcclusionExponent(1.0f), fallback para a chamada booleana antiga, GeometryComponent minecraft:geometry.full_block em vez de unitCube removido. Nenhum fork do Geyser foi criado.
+
+VALIDAÇÃO E LIMITES:
+- Motor completo no CI: geração Community/additive native, jigsaw/processadores/loot, comandos/autorização, HYDRAXIA, salvamento/reinício, recuperação de biomas e AETHER passaram.
+- Probes locais adicionais usaram JAR diagnóstico temporário com classes reconstruídas; NÃO é o JAR de distribuição. Passaram dois boots de HYDRAXIA (1368 blocos comparados, recuperação e canto da célula), AETHER (2709 pontos de densidade, 3321 células verificadas, 31 colunas de ilha/50 void, árvores reais, nenhuma estrutura vanilla), e Geyser oficial (pacotes, cores, identidade e reinício).
+- Cliente Bedrock real não conectado nesses testes. Seleção real de jogador com WorldEdit/FAWE compatível e migração de um save real 26.3 continuam testes de aceitação; não afirmar que ocorreram.
+- FAWE oficiais 2.16.1 e 2.16.3 falharam no startup da 26.4.1 com NoSuchFieldError Registries.CONFIGURED_FEATURE. Não foram alterados nem homologados. Baseline Geyser exclui esses binários; TERRA2_TEST_FAWE=1 habilita o teste separado estrito. Aprovar Geyser não equivale a aprovar FAWE.
+- AeternumSeasons do CI é receptor experimental já fixado no workflow, não o binário oficial do autor.
+- Community Packs novos que exigem config-attributes/minecraft-attributes continuam fora do suporte declarado; não remover requisitos. Fixtures OVERWORLD/TARTARUS seguem revisões imutáveis compatíveis.
+- Não houve implantação no servidor de produção, regeneração de mundos reais, integração CraftEngine ou conclusão universal de conversão de datapacks. AETHER fixture é 0.2.0; não confundir com o pack do projeto AETHER 0.10.1.
+
+INSTALAÇÃO E PRÓXIMO PASSO:
+Concluir o rerun Geyser; conferir conclusão global do CI. Depois promover a main, atualizar documentação/memória e .github/terra2-release.txt para o mesmo run/artefato e verificar a release pública. NÃO trocar pelo JAR diagnóstico.
+Instalar com servidor desligado, preservando packs/configs/biome-recovery e backup dos mundos. Nativos convertidos em outra DataVersion precisam de reconversão do ZIP original, sem editar DataVersion manualmente. 7.4.1 permanece referência para Paper 26.3. Geração opt-in, proteção dos mundos base e repair-plains-fallback false por padrão foram preservados.
+
+VÍNCULOS:
+- https://github.com/mrserluiz/Terra2.0/actions/runs/53157035136
+- https://github.com/mrserluiz/Terra2.0/commit/3d63ff5bb1495ce68083b3066ff7d793129158d0
+- https://github.com/mrserluiz/Terra2.0/blob/compat/paper-26.4.1/docs/testing/PAPER_26.4.1_PORT.md
+<END UPDATE>
+
 UPDATE > 18/12/26 - horário não aferido - M004D
 
 SESSÃO: K-20261218-aether-pesquisa-v0101
