@@ -14,7 +14,7 @@ Target: Paper 26.4.1 build 94 (beta), Java 25, Terra2 7.5.0-BETA. The 7.4.1 rele
 | Particles | Decode migrated particle SNBT with the native ParticleTypes codec and registry-aware NbtOps. |
 | Commands | Cloud 2.0.1 native Brigadier mapper reflects the removed ArgumentTypeInfos class. Use its supported LegacyPaper/Bukkit backend with a Bukkit sender mapper and async completions, without patching the dependency. Permissions map back to the original sender. |
 
-The wrapper and CI both use Gradle 9.7.1. Server downloads remain pinned and checksum-verified. Official Geyser validation targets 2.13.0 build 1359; no fork is compiled.
+The wrapper and CI both use Gradle 9.7.1. Server downloads remain pinned and checksum-verified. Official Geyser validation targets 2.13.0 build 1359; no fork is compiled. Preview materials use ambientOcclusionExponent(1.0f), with a legacy boolean fallback, and GeometryComponent identifier minecraft:geometry.full_block instead of removed unitCube.
 
 ## Dense storage and old records
 
@@ -22,7 +22,7 @@ Sidecars and explicit overlays retain their existing 4x4x4 schema. SetBiomeComma
 
 ## Evidence and limits
 
-A temporary diagnostic JAR rebuilt the changed adapter and startup classes against the official Paper server; it is not the release artifact. The two-boot HYDRAXIA biome probe passed: TERRA2_UNLOADED_RESOLVER_OK and TERRA2_BIOME_COMPAT_OK recovery=true, 1368 blocks compared. This checks custom/projection identities, unloaded reads, independent recovery and restart, rather than a visual client session.
+A temporary diagnostic JAR rebuilt the changed adapter and startup classes against the official Paper server; it is not the release artifact. The HYDRAXIA and AETHER probes and the official Geyser protocol probe passed two boots locally. AETHER covered 2709 density points, 3321 stored biome cells, 31 land / 50 void columns and real vegetation, with no native structure starts. The HYDRAXIA biome probe passed: TERRA2_UNLOADED_RESOLVER_OK and TERRA2_BIOME_COMPAT_OK recovery=true, 1368 blocks compared. This checks custom/projection identities, unloaded reads, independent recovery and restart, rather than a visual client session.
 
 The release must come from the full source CI, not the diagnostic JAR. Its status, source, artifact and digest belong in the release notes after validation. Retain generation authorization, protected worlds and the default-disabled plains repair. Native datapacks converted for an older DataVersion must be reconverted from their original source before use on 26.4.1.
 

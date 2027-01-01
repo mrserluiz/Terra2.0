@@ -123,9 +123,14 @@ public final class BedrockPreviewBridge implements Listener {
             for(int rgb:requested) {
                 Object materialBuilder=call(transport.type("org.geysermc.geyser.api.block.custom.component.MaterialInstance"),"builder");
                 call(materialBuilder,"texture","terra2_rgb_%06x".formatted(rgb));
-                call(materialBuilder,"renderMethod","opaque");call(materialBuilder,"faceDimming",true);call(materialBuilder,"ambientOcclusion",true);
+                call(materialBuilder,"renderMethod","opaque");call(materialBuilder,"faceDimming",true);
+                try { call(materialBuilder,"ambientOcclusionExponent",1.0f); }
+                catch(NoSuchMethodException legacy) { call(materialBuilder,"ambientOcclusion",true); }
                 Object componentsBuilder=call(transport.type("org.geysermc.geyser.api.block.custom.component.CustomBlockComponents"),"builder");
-                call(componentsBuilder,"unitCube",true);call(componentsBuilder,"materialInstance","*",call(materialBuilder,"build"));
+                Object geometry=call(transport.type("org.geysermc.geyser.api.block.custom.component.GeometryComponent"),"builder");
+                call(geometry,"identifier","minecraft:geometry.full_block");
+                call(componentsBuilder,"geometry",call(geometry,"build"));
+                call(componentsBuilder,"materialInstance","*",call(materialBuilder,"build"));
                 call(componentsBuilder,"placeAir",true);call(componentsBuilder,"destructibleByMining",0.6f);
                 Object builder=call(transport.type("org.geysermc.geyser.api.block.custom.CustomBlockData"),"builder");
                 call(builder,"name","terra2_preview_rgb_%06x".formatted(rgb));call(builder,"includedInCreativeInventory",false);
