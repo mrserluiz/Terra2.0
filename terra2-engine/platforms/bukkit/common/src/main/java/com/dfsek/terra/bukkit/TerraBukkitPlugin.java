@@ -26,7 +26,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import org.incendo.cloud.SenderMapper;
 import org.incendo.cloud.execution.ExecutionCoordinator;
-import org.incendo.cloud.paper.PaperCommandManager;
+import org.incendo.cloud.CommandManager;
+import org.incendo.cloud.paper.LegacyPaperCommandManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -198,7 +199,7 @@ public class TerraBukkitPlugin extends JavaPlugin {
         }
 
         try {
-            PaperCommandManager<CommandSender> commandManager = getCommandSenderPaperCommandManager();
+            CommandManager<CommandSender> commandManager = createCommandManager();
 
             platform.getEventManager().callEvent(new CommandRegistrationEvent(commandManager));
 
@@ -281,16 +282,13 @@ public class TerraBukkitPlugin extends JavaPlugin {
     }
 
     @NotNull
-    private PaperCommandManager<CommandSender> getCommandSenderPaperCommandManager() throws Exception {
-        PaperCommandManager<CommandSender> commandManager = PaperCommandManager.builder(SenderMapper.create(
-                BukkitAdapter::adapt,
-                BukkitAdapter::adapt
-            ))
-            .executionCoordinator(ExecutionCoordinator.asyncCoordinator())
-            .buildOnEnable(this);
-
-        commandManager.brigadierManager().setNativeNumberSuggestions(false);
-
+    private CommandManager<CommandSender> createCommandManager() throws Exception {
+        // Cloud 2.0.1's native Brigadier mapper reflects ArgumentTypeInfos, removed in 26.4.
+        // Its supported Bukkit registration backend keeps parsing, permissions and tab completion
+        // without binding to Minecraft's private argument-type registry.
+        LegacyPaperCommandManager<CommandSender> commandManager = new LegacyPaperCommandManager<>(this,
+            ExecutionCoordinator.asyncCoordinator(), SenderMapper.create(BukkitAdapter::adapt, BukkitAdapter::adapt));
+        commandManager.registerAsynchronousCompletions();
         return commandManager;
     }
 

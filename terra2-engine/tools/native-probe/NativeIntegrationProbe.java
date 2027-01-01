@@ -19,6 +19,9 @@ public final class NativeIntegrationProbe extends JavaPlugin {
         try {
             var engine = (TerraBukkitPlugin) getServer().getPluginManager().getPlugin("Terra2");
             if(engine == null || !engine.isEnabled()) throw new IllegalStateException("Engine did not enable");
+            var addonsCommand = Bukkit.getCommandMap().getCommand("addons");
+            if(addonsCommand == null || !Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "addons"))
+                throw new IllegalStateException("Cloud addon commands did not register on Paper 26.4.1");
             // Community IDs must come from manifests, including an archive renamed in CI.
             for(String id : List.of("OVERWORLD", "TARTARUS", "HYDRAXIA")) {
                 engine.platform().getRawConfigRegistry().assertSourceAvailable(id);

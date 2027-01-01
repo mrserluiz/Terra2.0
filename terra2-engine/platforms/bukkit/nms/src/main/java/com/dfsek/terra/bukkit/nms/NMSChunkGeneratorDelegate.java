@@ -22,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import com.dfsek.terra.api.config.ConfigPack;
@@ -178,6 +177,17 @@ public class NMSChunkGeneratorDelegate extends ChunkGenerator {
     @Override
     public int getMinY() {
         return vanilla.getMinY();
+    }
+
+    @Override
+    public int getFirstFreeHeight(int x, int z, @NotNull Types heightmap, @NotNull LevelHeightAccessor world,
+                                  @NotNull RandomState noiseConfig) {
+        WorldProperties properties = new NMSWorldProperties(seed, world);
+        int y = properties.getMaxHeight();
+        BiomeProvider biomeProvider = pack.getBiomeProvider();
+        while(y > properties.getMinHeight() && !heightmap.isOpaque().test(
+            ((CraftBlockData) delegate.getBlock(properties, x, y - 1, z, biomeProvider).getHandle()).getState())) y--;
+        return y;
     }
 
     @Override

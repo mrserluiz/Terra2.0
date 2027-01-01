@@ -26,7 +26,7 @@ class NativeTemplateDataFixTest {
         var fixed = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), source.copy(), 2586);
         assertTrue(fixed.toString().contains("minecraft:dirt_path"));
         assertTrue(source.toString().contains("minecraft:grass_path"));
-        var template = new StructureTemplate(); template.load(BuiltInRegistries.BLOCK, fixed);
+        var template = StructureTemplate.load(BuiltInRegistries.BLOCK, fixed);
         var saved = template.save(new CompoundTag());
         assertTrue(saved.toString().contains("minecraft:dirt_path"));
         assertEquals(1, template.getSize().getX()); assertEquals(1, template.getSize().getY()); assertEquals(1, template.getSize().getZ());
