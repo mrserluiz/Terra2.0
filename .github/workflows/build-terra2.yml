@@ -15,6 +15,10 @@ on:
       - '.github/workflows/build-terra2.yml'
   workflow_dispatch:
 
+concurrency:
+  group: terra2-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

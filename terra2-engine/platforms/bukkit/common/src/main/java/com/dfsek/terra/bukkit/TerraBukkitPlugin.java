@@ -287,7 +287,7 @@ public class TerraBukkitPlugin extends JavaPlugin {
         // Its supported Bukkit registration backend keeps parsing, permissions and tab completion
         // without binding to Minecraft's private argument-type registry.
         LegacyPaperCommandManager<CommandSender> commandManager = new LegacyPaperCommandManager<>(this,
-            ExecutionCoordinator.asyncCoordinator(), SenderMapper.create(BukkitAdapter::adapt, BukkitAdapter::adapt));
+            ExecutionCoordinator.asyncCoordinator(), SenderMapper.create(BukkitCloudCommandSender::new, sender -> ((BukkitCloudCommandSender) sender).getHandle()));
         commandManager.registerAsynchronousCompletions();
         return commandManager;
     }
