@@ -29,3 +29,7 @@ The release must come from the full source CI, not the diagnostic JAR. Its statu
 ## External FAWE diagnostic
 
 Official FAWE 2.16.1 and 2.16.3 both fail startup on this pinned Paper build: NoSuchFieldError Registries.CONFIGURED_FEATURE. These upstream binaries are preserved unchanged. The Geyser baseline excludes them; TERRA2_TEST_FAWE=1 opts into the separate strict selection compatibility check. A baseline pass must not be reported as FAWE/player-selection approval. Geyser 2.13.0 may also log its own removed-Brigadier-mapper warning; that is distinct from the Terra command backend.
+
+## Final full-source CI evidence
+
+[Run 53157035136](https://github.com/mrserluiz/Terra2.0/actions/runs/53157035136) passed all five jobs on source `3d63ff5bb1495ce68083b3066ff7d793129158d0`. The official Geyser job alone was retried after an external download interruption; no binary was changed. Release artifact 18409191111 contains the full 14,023,288-byte engine JAR, SHA256 `7db0717959700abbd736449886ce41819e5c248c5fcae58c5100a9b336e61957`. This is the release binary, not the local diagnostic JAR. Dense biome generation/edit/corner recovery markers passed across restart. No production deployment or real Bedrock rendering session was performed.

@@ -1,6 +1,12 @@
 # Recovered engine build status
 
-## Current reference: 7.4.0-BETA — native Paper 26.3
+## Current reference: 7.5.0-BETA — native Paper 26.4.1
+
+[CI 53157035136](https://github.com/mrserluiz/Terra2.0/actions/runs/53157035136) passed all five jobs. Native generation, dense biome storage, complete-cell edits/recovery, AETHER density and save/restart passed. Official Geyser 2.13.0 build 1359 protocol checks passed after retrying an interrupted external download. Java 25, Paper 26.4.1 build 94 (beta). [Release notes, download, SHA256 and limits](docs/releases/7.5.0-BETA.md). Real Bedrock rendering and compatible WorldEdit/FAWE player selections remain acceptance tests. The climate receiver is experimental.
+
+Use 7.4.1-BETA for native Paper 26.3; the legacy 26.2 CI job tests only the thin controller. Stock FAWE 2.16.1 and 2.16.3 failed on the pinned 26.4.1 server and are not approved by this release.
+
+## Previous reference: 7.4.0-BETA — native Paper 26.3
 
 [CI 41208537568](https://github.com/mrserluiz/Terra2.0/actions/runs/41208537568) passed all five jobs. The terrain/biome/density/registry/loot/structure adapters target Paper 26.3 build 231 / Java 25. The 26.3 cached fallback biome resolver is rebound with the generator. Native generation and save/restart, biome persistence, AETHER and the official Geyser 2.12.1 build 1279 bridge passed. An unmodified CI JAR also passed migration of a real 26.2 fixture save: 4,608 saved biome cells and all five color profiles retained the original signature across unload/reload and restart. [Release, download and checksum](docs/releases/7.4.0-BETA.md) · [Validation and limits](docs/testing/PAPER_26.3_PORT.md).
 

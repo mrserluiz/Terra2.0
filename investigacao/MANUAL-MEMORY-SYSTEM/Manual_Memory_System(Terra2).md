@@ -1,3 +1,9 @@
+## 02/01/2027 — M004F — Terra2 7.5.0-BETA / Paper 26.4.1: aprovação de publicação
+
+As cinco etapas da CI 53157035136 passaram na fonte 3d63ff5bb1495ce68083b3066ff7d793129158d0. O job Geyser oficial foi repetido após download externo interrompido; o mesmo artefato foi mantido. Artefato completo 18409191111, JAR 14.023.288 bytes, SHA256 7db0717959700abbd736449886ce41819e5c248c5fcae58c5100a9b336e61957. Este fechamento substitui o estado pendente registrado em M004E, preservado abaixo.
+
+Publicação autorizada em main pelo marcador `7.5.0-BETA 26.4.1 53157035136 18409191111`; o workflow verificará CI e digest antes de criar v7.5.0-BETA. URL prevista: https://github.com/mrserluiz/Terra2.0/releases/download/v7.5.0-BETA/Terra2.jar . Consultar a Release para confirmar o upload efetivo. Não houve implantação em produção. Renderização Bedrock real e seleção WorldEdit/FAWE compatível permanecem aceitação; FAWE stock 2.16.1/2.16.3 falhou na 26.4.1. Receptor climático é fixture experimental, não AeternumSeasons oficial. 7.4.1 permanece para Paper 26.3. Histórico anterior preservado integralmente.
+
 ================================
 UPDATES SITE:
 Exemplo:

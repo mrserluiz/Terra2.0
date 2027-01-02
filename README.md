@@ -4,9 +4,11 @@
 
 Terra 2.0 is an independent continuation and modernization of the Terra world-generation engine for Paper, focused on **per-world generation**, **Community Pack compatibility**, safe world isolation, and a path toward native Minecraft datapack support.
 
-> **Current reference build:** `Terra2-bukkit-7.4.0-BETA.jar` — native Paper 26.3 / Java 25 port, including terrain generation, biome resolvers/colors, density samplers, structure placement and legacy loot codecs. Per-world protection and existing biome/Bedrock features are retained. For Paper 26.2, use 7.3.5-BETA.
+> **Current reference build:** `Terra2-bukkit-7.5.0-BETA.jar` — Paper 26.4.1 / Java 25. Native terrain keeps Terra palettes, while per-block biome storage preserves the engine's legacy 4×4×4 identities, edits and recovery. Official Geyser 2.13.0 build 1359 is the protocol reference. Use 7.4.1-BETA for Paper 26.3 and 7.3.5-BETA for Paper 26.2.
 
-[7.4.0 / Paper 26.3 release notes](docs/releases/7.4.0-BETA.md) · [7.3.5 / Paper 26.2 release notes](docs/releases/7.3.5-BETA.md) · [7.3.4 release notes](docs/releases/7.3.4-BETA.md) · [7.3.3 / AETHER](docs/releases/7.3.3-BETA.md) · [AETHER 0.2.0 installation and limits](terra2-engine/tools/fixtures/aether/README.md) (7.4.0 / Paper 26.3 uses official Geyser 2.12.1 build 1279; the 7.3.5 / Paper 26.2 line uses 2.11.3 build 1251) · [Changes since 7.0.25](docs/releases/7.0.30-BETA.md) · [Bedrock setup and limits](docs/BEDROCK_BIOMES.md)
+[Download Terra2 7.5.0-BETA](https://github.com/mrserluiz/Terra2.0/releases/download/v7.5.0-BETA/Terra2.jar) · [7.5.0 / Paper 26.4.1 notes](docs/releases/7.5.0-BETA.md) · [Port validation and limits](docs/testing/PAPER_26.4.1_PORT.md) · [7.4.1 / Paper 26.3](docs/releases/7.4.1-BETA.md) · [7.3.5 / Paper 26.2](docs/releases/7.3.5-BETA.md) · [Bedrock setup](docs/BEDROCK_BIOMES.md)
+
+Back up worlds and `plugins/Terra2/biome-recovery`, replace the JAR with the server stopped, and retain your packs/settings. Native datapacks converted for an older DataVersion need reconversion from the original ZIP. Stock FAWE 2.16.1/2.16.3 failed startup on 26.4.1 and are not approved by the Geyser baseline. Real Bedrock rendering and player selection with a compatible WorldEdit/FAWE remain acceptance tests.
 
 Terra 2.0 is no longer only a recovery scaffold. The 7.0.25 line has an executable generation core, a Terra Community Pack compatibility backend, a first vanilla datapack importer, local TerraPacks, and per-world pack composition.
 
